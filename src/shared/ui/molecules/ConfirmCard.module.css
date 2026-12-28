@@ -1,0 +1,14 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 92px;
+  padding: var(--space-3) 18px;
+  border: 2px solid var(--warn);
+  border-radius: var(--radius-md);
+  background: var(--warn-surface);
+  text-align: left;
+}
+.title { display: block; font-size: 17px; font-weight: 700; }
+.text { display: block; font-size: 15px; color: var(--text-soft); }

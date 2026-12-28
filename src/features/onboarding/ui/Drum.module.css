@@ -1,0 +1,32 @@
+.drum {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 306px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  touch-action: none;
+  user-select: none;
+  cursor: ns-resize;
+}
+.drum::before {
+  content: "";
+  position: absolute;
+  inset: 105px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-control);
+}
+.row {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 240px;
+  font-family: var(--font-number);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.now { height: 96px; font-size: 60px; }
+.near { height: 60px; font-size: 36px; color: var(--text-muted); }
+.far { height: 44px; font-size: 24px; color: var(--text-faint); }

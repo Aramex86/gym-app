@@ -29,6 +29,9 @@ export function HomePage() {
       </div>
       <ul>
         <li>
+          <Link to="/design-system">Design system</Link> — every component with sample data
+        </li>
+        <li>
           <Link to="/projects">Projects overview</Link> — feature owns business columns
         </li>
         <li>

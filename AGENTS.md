@@ -43,6 +43,8 @@ Layers (imports flow only downward, enforced by eslint.config.mjs):
 - `src/shared/` — ui primitives (src/shared/ui: atoms/, molecules/), config, libs
   New scenario UI goes to src/features/<feature>/ui/, never to pages or app.
 
+Look of the UI: docs/design-system.md. Colours, sizes and radii come only from src/shared/config/tokens.css.
+
 ## Import boundaries
 
 <!--check: boundary-imports -->

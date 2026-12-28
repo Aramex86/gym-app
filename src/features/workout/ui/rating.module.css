@@ -1,0 +1,6 @@
+/* features/workout — colour of a rating. Set data-rating on an element, use var(--rate) inside. */
+.scale[data-rating="1"] { --rate: var(--mint); }
+.scale[data-rating="2"] { --rate: var(--aqua); }
+.scale[data-rating="3"] { --rate: var(--sky); }
+.scale[data-rating="4"] { --rate: var(--violet); }
+.scale[data-rating="5"] { --rate: var(--pink); }

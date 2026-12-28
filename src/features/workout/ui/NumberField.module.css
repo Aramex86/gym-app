@@ -1,0 +1,16 @@
+.field { padding: 10px var(--space-2) var(--space-2); border-radius: var(--radius-md); background: var(--surface-sunken); text-align: center; }
+.value { display: block; }
+/* "102,5" does not fit at the normal size on a 360 px phone. */
+.long { font-size: 32px; line-height: 50px; }
+.controls { display: flex; align-items: center; justify-content: space-between; }
+.step {
+  width: var(--control-height);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-control);
+  font-size: 24px;
+}
+.step:disabled { color: var(--text-muted); cursor: default; }
+.unit { font-size: 15px; color: var(--text-muted); }

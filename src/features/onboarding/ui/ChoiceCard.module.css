@@ -1,0 +1,17 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 76px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: left;
+}
+.title { display: block; font-size: 19px; line-height: 1.3; font-weight: 700; }
+.text { display: block; font-size: 14px; color: var(--text-muted); }
+.card[aria-pressed="true"] { background: var(--holo); color: var(--on-accent); }
+.card[aria-pressed="true"] .text { color: var(--on-accent); }

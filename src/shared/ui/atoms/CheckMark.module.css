@@ -1,0 +1,14 @@
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: transparent;
+}
+.warn { width: 32px; height: 32px; border-color: var(--warn); border-radius: 10px; }
+.light.checked { border-color: var(--action); background: var(--action); color: var(--on-accent); }
+.dark.checked { border-color: var(--on-accent); background: var(--on-accent); color: var(--action); }
+.warn.checked { background: var(--warn); color: var(--on-accent); }
