@@ -1,0 +1,13 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 100px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.portion { margin-top: 2px; font-size: 15px; color: var(--text-muted); }
+.protein { flex: none; width: 66px; text-align: center; font-size: 14px; color: var(--text-muted); }
+.grams { color: var(--sky); }

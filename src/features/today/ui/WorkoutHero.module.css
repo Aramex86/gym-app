@@ -1,0 +1,15 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 330px;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+.plate { position: absolute; right: -92px; top: -74px; }
+.title { position: relative; max-width: 5.2em; }
+.details { position: relative; margin-top: var(--space-2); color: var(--text-soft); }
+.start { position: relative; margin-top: 18px; }

@@ -1,0 +1,11 @@
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+.day {
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-control);
+  color: var(--text-soft);
+  font-weight: 700;
+}
+.day[aria-pressed="true"] { background: var(--holo); color: var(--on-accent); }

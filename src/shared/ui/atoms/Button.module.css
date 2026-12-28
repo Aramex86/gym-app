@@ -1,0 +1,30 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--button-height);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  text-align: center;
+}
+.main { background: var(--action); color: var(--on-accent); }
+.model { background: var(--holo); color: var(--on-accent); }
+.quiet { background: var(--surface-control); color: var(--text); }
+.outline { border: 2px solid var(--line-strong); background: none; color: var(--text); }
+.danger { background: none; color: var(--warn); }
+
+.button:disabled {
+  border: 0;
+  background: var(--surface-control);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: transform 0.12s; }
+  .button:active:not(:disabled) { transform: scale(0.98); }
+}

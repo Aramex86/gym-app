@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: left;
+}
+.number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: var(--rate, var(--surface-control));
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.load { flex: 1; font-size: 17px; font-weight: 700; }
+.word { font-size: 14px; color: var(--text-muted); }
+.next .number { color: var(--text); }
+.next .load { color: var(--text-faint); }

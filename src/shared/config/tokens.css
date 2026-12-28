@@ -1,0 +1,57 @@
+/* shared/config/tokens — every visual value of the app.
+   Copied from the "Gym app" design system; rules of use: docs/design-system.md.
+   Change a value in the design system first, then here. */
+:root, [data-theme="dark"] {
+  --bg: #07080b;
+  --surface: #171a22;
+  --surface-sunken: #0f1218;
+  --surface-active: #1f2431;
+  --surface-control: #2a2f3d;
+  --surface-selected: #152433;
+  --line: var(--surface-control);
+  --line-strong: #6b7389;
+  --mark-off: #343b4d;
+  --text: #ffffff;
+  --text-soft: #d5d9e4;
+  --text-muted: #b4b9c8;
+  --text-faint: #a6acbc;
+  --action: #ffffff;
+  --on-accent: var(--bg);
+  --mint: #b9f6d0;
+  --aqua: #98e0ea;
+  --sky: #7ccbff;
+  --violet: #a79bff;
+  --pink: #f3a5e4;
+  --warn: #ffb08a;
+  --warn-surface: #2a1a14;
+  --warn-text: #ffd9c6;
+  --pain: #ff7a66;
+  --focus: #8fd3ff;
+  --shadow-active: 0 14px 30px rgba(8, 9, 14, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-bar: 3px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --holo: linear-gradient(100deg, #b9f6d0, #7ccbff 52%, #a79bff);
+  --glow: radial-gradient(closest-side, rgba(124, 150, 255, 0.28), rgba(124, 150, 255, 0));
+  --plate-outer: conic-gradient(from 200deg, #1a1d27, #b9f6d0, #7ccbff, #20253a, #a79bff, #f1edff, #2a2e45, #7ccbff, #1a1d27);
+  --plate-inner: conic-gradient(from 20deg, #2a2e45, #a79bff, #7ccbff, #181b25, #b9f6d0, #2a2e45);
+  --plate-core: conic-gradient(from 120deg, #f1edff, #7ccbff, #20253a, #b9f6d0, #a79bff, #f1edff);
+  --tap-min: 44px;
+  --control-height: 48px;
+  --button-height: 60px;
+  --menu-height: 64px;
+  --screen-width: 390px;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-number: "Unbounded Variable", "Onest Variable", system-ui, sans-serif;
+}

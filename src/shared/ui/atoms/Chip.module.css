@@ -1,0 +1,19 @@
+.chip {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--sky);
+  background: var(--surface-selected);
+  color: var(--text);
+}
+.avoid[aria-pressed="true"] {
+  border-color: var(--warn);
+  background: var(--warn-surface);
+  color: var(--warn-text);
+}

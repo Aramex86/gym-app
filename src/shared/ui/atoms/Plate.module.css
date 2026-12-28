@@ -1,0 +1,21 @@
+.outer,
+.outer div {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.outer { background: var(--plate-outer); }
+/* The metal shades below exist only in this ornament, so they are not tokens. */
+.outer .face { width: 96%; height: 96%; background: radial-gradient(circle at 35% 25%, #2b3040, #101218 70%); }
+.outer .inner { width: 70%; height: 70%; background: var(--plate-inner); }
+.outer .well { width: 97%; height: 97%; background: radial-gradient(circle at 60% 80%, #262b3a, #0d0f15 72%); }
+.outer .core { width: 38%; height: 38%; background: var(--plate-core); }
+.outer .hole { width: 69%; height: 69%; background: var(--bg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .busy,
+  .busy .core { animation: turn 7s linear infinite; }
+}
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
