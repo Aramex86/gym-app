@@ -8,7 +8,8 @@
 4. `pnpm build` — exit 0 expected
 5. `pnpm dev` — server starts, note the port it prints. Agent-check (works
    headless): `curl -s -o /dev/null -w '%{http_code}' http://localhost:<port><path>`
-   for `/`, `/orders`, `/projects` — each must print 200
+   for `/`, `/plan`, `/progress`, `/food`, `/profile`, `/onboarding`, `/workout`,
+   `/review` — each must print 200
 6. Stop the server
 
 Verify: steps 0–5 green, drift-check still green:
@@ -17,9 +18,12 @@ Verify: steps 0–5 green, drift-check still green:
 node scripts/check-agents-md.mjs
 ```
 
-Human check (one time, in a browser): Home (/), Orders (/orders), Projects
-(/projects) render and the console is clean — console errors are visible only
-to a human, an agent cannot check them.
+Human check (one time, in a browser): Today (`/`), Plan (`/plan`), Progress
+(`/progress`) and Food (`/food`) render with the bottom menu and the round
+profile button; Profile (`/profile`) opens from that button and has no menu;
+an unknown address (`/nope`) shows `Такой страницы нет` with the link `Сегодня`;
+the console is clean — console errors are visible only to a human, an agent
+cannot check them.
 
 No fix-ups needed after a clean clone. If any step fails — report the exit code
 and do not patch the code: the contract says report; fix only with an explicit task.

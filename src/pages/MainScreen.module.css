@@ -1,0 +1,29 @@
+/* pages/MainScreen — the frame of the main screens.
+   The height repeats the padding of .screen in app/globals.css (space-4 top and bottom plus the
+   safe area), so the menu sits at the bottom of the phone on an almost empty screen. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-bottom));
+}
+.top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--tap-min);
+}
+.action {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+}
+.title {
+  margin: var(--space-3) 0 var(--space-4);
+}
+.content {
+  flex: 1;
+}
