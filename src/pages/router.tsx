@@ -1,7 +1,4 @@
 import { Route, Routes } from 'react-router-dom';
-import { ProjectsPage } from './ProjectsPage';
-import { OrdersPage } from './OrdersPage';
-import { HomePage } from './HomePage';
 import { DesignSystemPage } from './DesignSystemPage';
 
 /* src/pages — FSAA pages layer, Vite template.
@@ -12,9 +9,6 @@ import { DesignSystemPage } from './DesignSystemPage';
 export function AppRouter() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/projects" element={<ProjectsPage />} />
-      <Route path="/orders" element={<OrdersPage />} />
       <Route path="/design-system" element={<DesignSystemPage />} />
     </Routes>
   );
