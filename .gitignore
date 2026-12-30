@@ -18,3 +18,7 @@ run-agent-patched.mjs
 !.env.sample
 docs/plans/
 tasks/
+/factory.cmd
+/factory.sh
+/factory.lock
+/docs/factory-profile.md
