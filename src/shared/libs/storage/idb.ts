@@ -58,9 +58,19 @@ export function createIndexedDbDriver(options: IndexedDbOptions, factory?: IDBFa
     const transaction = database.transaction(store, mode);
     const request = run(transaction.objectStore(store));
     return new Promise<T>((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () =>
-        reject(new StorageError(mode === 'readonly' ? 'read-failed' : 'write-failed', `operation on store "${store}" failed`, request.error));
+      // WHY: a read-write transaction can still abort after the request has
+      // succeeded (quota exceeded, storage eviction, a tab closing) — a write
+      // resolves on the transaction's commit, never on the request's success,
+      // or a save that never landed is reported to the caller as a saved one.
+      // A read cannot fail after it succeeded, so a request success is final.
+      const fail = () =>
+        reject(new StorageError(mode === 'readonly' ? 'read-failed' : 'write-failed', `operation on store "${store}" failed`, transaction.error ?? request.error));
+      request.onsuccess = () => {
+        if (mode === 'readonly') resolve(request.result);
+      };
+      request.onerror = fail;
+      transaction.onabort = fail;
+      if (mode === 'readwrite') transaction.oncomplete = () => resolve(request.result);
     });
   };
 

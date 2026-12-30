@@ -40,8 +40,9 @@ export function backupToJson(file: BackupFile): string {
 }
 
 /** Checks the whole file, then replaces all data in one transaction. Throws
-    RestoreError before anything is written if the file is not valid, and on
-    a failed write the transaction aborts, so the old data stays. */
+    RestoreError before anything is written if the file is not valid — that
+    includes a record whose schema this build cannot migrate (review P2) —
+    and on a failed write the transaction aborts, so the old data stays. */
 export async function restoreBackup(json: string, storage: Storage = getStorage()): Promise<void> {
   const file = parseBackup(json);
 
@@ -79,10 +80,14 @@ export async function restoreBackup(json: string, storage: Storage = getStorage(
       try {
         migrated = migrateRecord(entry.value, record.migrations, record.version);
       } catch (error) {
-        if (error instanceof MigrationError && error.code === 'too-new') {
+        if (error instanceof MigrationError) {
+          // WHY: the parser already accepted this file, so its caller is owed
+          // the documented contract: one error type, RestoreError. 'too-new'
+          // keeps its own code; every other migration failure is a record
+          // this build cannot read (`missing-step`, `not-a-record`).
           throw new RestoreError(
-            'too-new-record',
-            `records[${fileStoreIndex}].entries[${entryIndex}]: schemaVersion ${entry.value.schemaVersion} is newer than ${record.version}`,
+            error.code === 'too-new' ? 'too-new-record' : 'unreadable-record',
+            `records[${fileStoreIndex}].entries[${entryIndex}]: schemaVersion ${entry.value.schemaVersion} cannot be migrated to ${record.version}: ${error.message}`,
           );
         }
         throw error;

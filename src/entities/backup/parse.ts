@@ -12,6 +12,7 @@ export type RestoreErrorCode =
   | 'unsupported-version'  // made by a newer app build (or an unknown older one)
   | 'invalid-record'       // a broken or unknown record inside an otherwise valid file
   | 'too-new-record'       // a record whose schemaVersion is newer than this build reads
+  | 'unreadable-record'    // a record this build cannot migrate to its current schema
   | 'read-failed'          // current data could not be read; nothing was written
   | 'write-failed';        // the one transaction aborted; nothing was written
 

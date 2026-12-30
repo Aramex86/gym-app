@@ -137,6 +137,22 @@ describe('backup api', () => {
     expect(dump()).toEqual(before);
   });
 
+  it('a record with a migration gap is refused as unreadable and nothing changes', async () => {
+    const { storage, dump } = makeHarness();
+    await saveProfile(profile(), storage);
+    const before = dump();
+    // The settings ladder is empty, so a hand-made file can offer a settings
+    // record at schemaVersion 0 with no path to the current version (review
+    // P2): the parser accepts it, so the caller must still see a RestoreError.
+    const file = buildFile([
+      { store: STORES.settings, entries: [{ key: 'current', value: { schemaVersion: 0, lastBackupAt: null } }] },
+    ]);
+    await expect(restoreBackup(file, storage)).rejects.toMatchObject({
+      name: 'RestoreError', code: 'unreadable-record',
+    });
+    expect(dump()).toEqual(before);
+  });
+
   it('a failed write changes nothing', async () => {
     const { driver, storage, dump } = makeHarness();
     await saveProfile(profile(), storage);

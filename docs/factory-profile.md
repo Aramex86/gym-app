@@ -7,7 +7,7 @@ lint: pnpm lint
 typecheck: pnpm typecheck
 test: pnpm test
 test-targeted: pnpm vitest run $FILES
-lint-targeted: npx eslint $FILES
+lint-targeted: pnpm exec eslint $FILES
 format-targeted: unknown
 test-exclude: work/**
 ui-libs: react, react-dom, react-router-dom
