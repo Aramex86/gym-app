@@ -9,6 +9,7 @@ import {
   activeRest,
   elapsedMinutes,
   currentIndex,
+  draftKey,
   exerciseState,
   hasSetsLeft,
   nextTarget,
@@ -51,16 +52,16 @@ function ReadyView({ state, actions }: { state: Ready; actions: SessionActions }
   const total = w.exercises.length;
 
   const [draft, setDraft] = useState<SetDraft>(ex.prefill);
-  const [draftKey, setDraftKey] = useState(`${index}:${ex.done.length}`);
+  const [shownKey, setShownKey] = useState(draftKey(ex));
   const [editing, setEditing] = useState<{ setIndex: number; draft: SetDraft } | null>(null);
   const [editIndex, setEditIndex] = useState(index);
   const [confirm, setConfirm] = useState(false);
 
-  // WHY: plan step 14 - the draft resets to prefill when the exercise or the done count
-  // changes, but stays after a failed save (the key does not change then).
-  const key = `${index}:${ex.done.length}`;
-  if (key !== draftKey) {
-    setDraftKey(key);
+  // WHY: plan step 14 - the draft resets to prefill when the exercise, the done count or the
+  // prefill itself (a corrected set) changes, but stays after a failed save (the key does not change then).
+  const key = draftKey(ex);
+  if (key !== shownKey) {
+    setShownKey(key);
     setDraft(ex.prefill);
   }
   // Taking "Болит" back opens the sets again: the question is over.

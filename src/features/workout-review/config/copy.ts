@@ -8,6 +8,7 @@ export const REVIEW_COPY = {
   pain: 'Болело, без прибавки',
   nothing: 'Всё остаётся как было',
   lastOfPlan: 'Это была последняя тренировка плана',
+  planIsNewer: 'План уже новый, его веса не меняются',
   accept: 'Принять',
   saveError: 'Не удалось сохранить. Попробуй ещё раз.',
   // WHY: not in the kit - same words as the Today read error.

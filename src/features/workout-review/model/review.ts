@@ -6,7 +6,7 @@ import {
   type PlanContent,
   type StoredPlan,
 } from '@entities/plan';
-import { listWorkouts, workoutEntry, type StoredWorkout } from '@entities/workout';
+import { listWorkouts, saveWorkout, workoutEntry, type StoredWorkout } from '@entities/workout';
 import type { Storage } from '@shared/libs/storage';
 import { applyRows, buildRows, hasLaterDay, type ReviewRow } from './changes';
 
@@ -15,7 +15,11 @@ export type ReviewState =
   | { kind: 'loading' }
   | { kind: 'none' }
   | { kind: 'error' }
-  | { kind: 'ready'; workout: StoredWorkout; plan: StoredPlan; rows: ReviewRow[]; lastOfPlan: boolean };
+  | { kind: 'ready'; workout: StoredWorkout; plan: StoredPlan; rows: ReviewRow[]; lastOfPlan: boolean; planIsNewer: boolean };
+
+function isPlanNewer(plan: StoredPlan, workout: StoredWorkout): boolean {
+  return plan.version !== workout.planDay.planVersion;
+}
 
 /**
  * Reads the active workout and the current plan. Any thrown error gives `error`:
@@ -29,12 +33,15 @@ export async function loadReview(
     const [workouts, plan] = await Promise.all([listWorkouts(storage), readCurrentPlan(storage)]);
     const active = [...workouts].reverse().find((w) => w.state === 'active');
     if (active === undefined || plan === null) return { kind: 'none' };
+    // WHY: owner decision A (2026-12-31) - a plan made while this workout was unfinished stays untouched.
+    const planIsNewer = isPlanNewer(plan, active);
     return {
       kind: 'ready',
       workout: active,
       plan,
-      rows: buildRows(active, workouts),
-      lastOfPlan: !hasLaterDay(plan, active.date),
+      rows: planIsNewer ? [] : buildRows(active, workouts),
+      lastOfPlan: !planIsNewer && !hasLaterDay(plan, active.date),
+      planIsNewer,
     };
   } catch {
     return { kind: 'error' };
@@ -59,9 +66,14 @@ export async function acceptReview(
   now?: Date,
 ): Promise<void> {
   const { workout, plan, rows, accepted } = input;
+  const finished: StoredWorkout = { ...workout, state: 'finished', rest: null };
+  // WHY: owner decision A - with a newer plan, "Принять" only finishes the workout; no plan version is written.
+  if (isPlanNewer(plan, workout)) {
+    await saveWorkout(finished, storage);
+    return;
+  }
   const chosen = rows.filter((row) => row.kind !== null && accepted.has(row.exerciseId));
   const content: PlanContent =
     plan.status === 'ready' ? applyRows(plan, workout.date, chosen) : { status: 'not-enough' };
-  const finished: StoredWorkout = { ...workout, state: 'finished', rest: null };
   await savePlanVersion(content, plan.basis, [workoutEntry(finished)], storage, now);
 }

@@ -9,6 +9,7 @@ import {
   finishSet,
   correctSet,
   clearRest,
+  draftKey,
   isStarted,
   nextTarget,
   pickWorkout,
@@ -155,6 +156,24 @@ describe('correctSet', () => {
     expect(next.sets[0]).toMatchObject({ weightKg: 50, reps: 9, rating: 5 });
     expect(next.sets[1]).toEqual(w.sets[1]);
     expect(next.sets[2]).toEqual(w.sets[2]);
+  });
+});
+
+describe('draftKey', () => {
+  it('changes when a correction changes the weight the open set is prefilled with', () => {
+    let w = workout({ exercises: [exercise('a', 3)] });
+    w = finishSet(w, 0, { weightKg: 45, reps: 10, rating: 3 }, 0);
+    const before = exerciseState(w, 0);
+    const after = exerciseState(correctSet(w, 0, { weightKg: 50, reps: 10, rating: 3 }), 0);
+    expect(after.prefill.weightKg).toBe(50);
+    expect(draftKey(after)).not.toBe(draftKey(before));
+  });
+
+  it('stays the same when a rating-only correction leaves the prefill alone (the draft is kept)', () => {
+    const w = finishSet(workout({ exercises: [exercise('a', 3)] }), 0, { weightKg: 45, reps: 10, rating: 3 }, 0);
+    const corrected = correctSet(w, 0, { weightKg: 45, reps: 10, rating: 5 });
+    expect(corrected.sets[0].rating).toBe(5);
+    expect(draftKey(exerciseState(corrected, 0))).toBe(draftKey(exerciseState(w, 0)));
   });
 });
 

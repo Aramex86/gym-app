@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Button } from '@shared/ui/atoms/Button';
+import { WORKOUT_COPY } from '../config/copy';
 import styles from './FinishConfirm.module.css';
 
 /* features/workout — confirmation card shown when the user finishes with sets left.
@@ -16,14 +17,14 @@ export function FinishConfirm({ onFinish, onContinue }: FinishConfirmProps) {
   return (
     <div className={styles.card} role="alertdialog" aria-labelledby={textId}>
       <p id={textId} className={`text-body ${styles.text}`}>
-        Остались подходы. Закончить тренировку?
+        {WORKOUT_COPY.confirm}
       </p>
       <div className={styles.actions}>
         <Button variant="outline" onClick={onFinish}>
-          Закончить
+          {WORKOUT_COPY.confirmYes}
         </Button>
         <Button variant="main" onClick={onContinue}>
-          Продолжить
+          {WORKOUT_COPY.confirmNo}
         </Button>
       </div>
     </div>

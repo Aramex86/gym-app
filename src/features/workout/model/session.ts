@@ -144,6 +144,15 @@ export function exerciseState(workout: StoredWorkout, index: number): ExerciseSt
   };
 }
 
+/**
+ * Key of the open-set draft: the screen resets the draft to `prefill` when it changes.
+ * Covers the exercise, the done count and the prefill itself, so a corrected weight reaches the open set.
+ * @param state result of `exerciseState`
+ */
+export function draftKey(state: ExerciseState): string {
+  return `${state.index}:${state.done.length}:${state.prefill.weightKg}:${state.prefill.reps}`;
+}
+
 /** Index of currentExerciseId, 0 when not found. */
 export function currentIndex(workout: StoredWorkout): number {
   return Math.max(

@@ -51,7 +51,9 @@ function ReadyView({
   return (
     <div className={styles.page}>
       <h1 className={`text-title ${styles.title}`}>{REVIEW_COPY.title}</h1>
-      {state.lastOfPlan ? (
+      {state.planIsNewer ? (
+        <p className={`text-body ${styles.note}`}>{REVIEW_COPY.planIsNewer}</p>
+      ) : state.lastOfPlan ? (
         <p className={`text-body ${styles.note}`}>{REVIEW_COPY.lastOfPlan}</p>
       ) : !hasChanges ? (
         <p className={`text-body ${styles.note}`}>{REVIEW_COPY.nothing}</p>

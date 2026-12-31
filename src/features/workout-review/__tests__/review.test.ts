@@ -99,3 +99,50 @@ describe('acceptReview', () => {
     if (current?.status === 'ready') expect(current.weeks).toEqual(content.status === 'ready' ? content.weeks : []);
   });
 });
+
+describe('a newer plan made while the workout was unfinished (owner decision A)', () => {
+  const ready = content as Extract<PlanContent, { status: 'ready' }>;
+  const newerSetup = async () => {
+    const { driver, storage } = await setup();
+    const lighter: PlanContent = {
+      ...ready,
+      weeks: ready.weeks.map((wk) => ({
+        ...wk,
+        days: wk.days.map((d) => ({ ...d, exercises: [{ ...line, weightKg: 20 }] })),
+      })),
+    };
+    await savePlanVersion(lighter, basis, [], storage, new Date(2027, 0, 3));
+    return { driver, storage };
+  };
+  const load = async (storage: Awaited<ReturnType<typeof setup>>['storage']) => {
+    const state = await loadReview(storage);
+    if (state.kind !== 'ready') throw new Error('expected ready');
+    return state;
+  };
+
+  it('shows no rows and the newer-plan flag, over last-of-plan', async () => {
+    const { storage } = await newerSetup();
+    const state = await load(storage);
+    expect(state.rows).toEqual([]);
+    expect(state.planIsNewer).toBe(true);
+    expect(state.lastOfPlan).toBe(false);
+  });
+
+  it('accept finishes the workout and leaves the new plan and its version alone', async () => {
+    const { storage } = await newerSetup();
+    const state = await load(storage);
+    await acceptReview({ ...state, accepted: new Set(['bench']) }, storage);
+    const current = await readCurrentPlan(storage);
+    expect(current?.version).toBe(2);
+    if (current?.status === 'ready') expect(current.weeks[1].days[0].exercises[0].weightKg).toBe(20);
+    expect((await listWorkouts(storage))[0].state).toBe('finished');
+  });
+
+  it('a failed write keeps the workout active', async () => {
+    const { driver, storage } = await newerSetup();
+    const state = await load(storage);
+    driver.failNextWrite();
+    await expect(acceptReview({ ...state, accepted: new Set() }, storage)).rejects.toThrow();
+    expect((await listWorkouts(storage))[0].state).toBe('active');
+  });
+});

@@ -1,4 +1,5 @@
 import { Button } from '@shared/ui/atoms/Button';
+import { WORKOUT_COPY } from '../config/copy';
 import type { Rating } from '../config/ratingScale';
 import { NumberField } from './NumberField';
 import { RatingBar } from './RatingBar';
@@ -23,7 +24,7 @@ export interface ActiveSetProps {
   submitLabel?: string;
 }
 
-export function ActiveSet({ value, weightStep, onChange, onDone, submitLabel = 'Подход готов' }: ActiveSetProps) {
+export function ActiveSet({ value, weightStep, onChange, onDone, submitLabel = WORKOUT_COPY.done }: ActiveSetProps) {
   return (
     <div className={styles.card}>
       <div className={styles.numbers}>
@@ -35,8 +36,8 @@ export function ActiveSet({ value, weightStep, onChange, onDone, submitLabel = '
             step={weightStep}
             min={0}
             max={500}
-            lessLabel="Меньше вес"
-            moreLabel="Больше вес"
+            lessLabel={WORKOUT_COPY.lessWeight}
+            moreLabel={WORKOUT_COPY.moreWeight}
             onChange={(weight) => onChange({ ...value, weight })}
           />
         )}
@@ -45,8 +46,8 @@ export function ActiveSet({ value, weightStep, onChange, onDone, submitLabel = '
           unit="раз"
           value={value.reps}
           step={1}
-          lessLabel="Меньше повторов"
-          moreLabel="Больше повторов"
+          lessLabel={WORKOUT_COPY.lessReps}
+          moreLabel={WORKOUT_COPY.moreReps}
           min={0}
           max={100}
           onChange={(reps) => onChange({ ...value, reps })}
