@@ -13,9 +13,18 @@ export interface NumberFieldProps {
   min: number;
   max: number;
   onChange: (value: number) => void;
+  /** aria-label of the − button; defaults to `${label}: меньше`. */
+  lessLabel?: string;
+  /** aria-label of the + button; defaults to `${label}: больше`. */
+  moreLabel?: string;
 }
 
-export function NumberField({ label, unit, value, step, min, max, onChange }: NumberFieldProps) {
+/**
+ * Number with − / + buttons.
+ * @param lessLabel optional aria-label override for −
+ * @param moreLabel optional aria-label override for +
+ */
+export function NumberField({ label, unit, value, step, min, max, onChange, lessLabel, moreLabel }: NumberFieldProps) {
   const text = formatDecimal(value);
   return (
     <div className={styles.field} role="group" aria-label={label}>
@@ -24,7 +33,7 @@ export function NumberField({ label, unit, value, step, min, max, onChange }: Nu
         <button
           type="button"
           className={styles.step}
-          aria-label={`${label}: меньше`}
+          aria-label={lessLabel ?? `${label}: меньше`}
           disabled={value <= min}
           onClick={() => onChange(stepValue(value, step, -1, min, max))}
         >
@@ -34,7 +43,7 @@ export function NumberField({ label, unit, value, step, min, max, onChange }: Nu
         <button
           type="button"
           className={styles.step}
-          aria-label={`${label}: больше`}
+          aria-label={moreLabel ?? `${label}: больше`}
           disabled={value >= max}
           onClick={() => onChange(stepValue(value, step, 1, min, max))}
         >
