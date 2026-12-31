@@ -35,3 +35,40 @@ export interface Profile {
 
 /** Every record carries a schema version; a change needs a migration and a test. */
 export const PROFILE_SCHEMA_VERSION = 1;
+
+/** Closed list of training goals, in the order the onboarding shows them. */
+export const GOALS = ['comeback', 'mass', 'strength', 'cut'] as const;
+export type Goal = (typeof GOALS)[number];
+
+/** Closed list of experience levels before the break. */
+export const EXPERIENCES = ['beginner', 'intermediate', 'advanced'] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+
+/** Answers of an unfinished onboarding. null = not answered yet. */
+export interface OnboardingDraft {
+  /** = PROFILE_SCHEMA_VERSION: the draft lives in the profile store. */
+  schemaVersion: number;
+  /** Screen the user is on, 1..6. */
+  step: number;
+  goal: Goal | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  age: number | null;
+  breakMonths: number | null;
+  experience: Experience | null;
+  /** Date key of the bodyWeight record made by the first saved weight. */
+  weightDate: string | null;
+}
+
+/** A fresh onboarding: step 1, nothing answered. Do not mutate; spread it. */
+export const EMPTY_DRAFT: OnboardingDraft = {
+  schemaVersion: PROFILE_SCHEMA_VERSION,
+  step: 1,
+  goal: null,
+  heightCm: null,
+  weightKg: null,
+  age: null,
+  breakMonths: null,
+  experience: null,
+  weightDate: null,
+};

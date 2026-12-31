@@ -1,7 +1,16 @@
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppRouter } from '../router';
+
+/* The gate reads IndexedDB and shows nothing while it waits (plan 05, step 12), so a static render
+   of a main screen would be empty. Here it passes its children through; the gate has its own tests. */
+vi.mock('@features/onboarding', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@features/onboarding')>()),
+  OnboardingGate: ({ children }: { children: ReactNode }) => children,
+  OnboardingFlow: () => <div data-testid="onboarding-flow" />,
+}));
 
 const render = (path: string) =>
   html(
@@ -18,7 +27,6 @@ const TITLES: [path: string, title: string][] = [
   ['/progress', 'Прогресс'],
   ['/food', 'Питание'],
   ['/profile', 'Профиль'],
-  ['/onboarding', 'Онбординг'],
   ['/workout', 'Тренировка'],
   ['/review', 'Разбор тренировки'],
 ];
@@ -26,6 +34,12 @@ const TITLES: [path: string, title: string][] = [
 describe('src/pages routes', () => {
   it('opens every address with its Russian title', () => {
     for (const [path, title] of TITLES) expect(render(path), path).toContain(`>${title}</h1>`);
+  });
+
+  it('opens /onboarding on OnboardingFlow', () => {
+    // WHY: OnboardingFlow is mocked with a marker, so the page must really render it.
+    expect(render('/onboarding')).toContain('data-testid="onboarding-flow"');
+    expect(render('/onboarding')).not.toContain('Такой страницы нет');
   });
 
   it('keeps the design-system page', () => {

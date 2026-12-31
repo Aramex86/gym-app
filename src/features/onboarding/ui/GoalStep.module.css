@@ -1,0 +1,5 @@
+.plate {
+  position: absolute;
+  top: calc(-1 * var(--space-5));
+  right: -110px;
+}

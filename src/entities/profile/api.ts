@@ -6,7 +6,16 @@
 import type { RecordBackup, Storage } from '@shared/libs/storage';
 import { migrateRecord, MigrationError } from '@shared/libs/storage';
 import { STORES, getStorage } from '@shared/config/storage';
-import { PROFILE_SCHEMA_VERSION, type Profile } from './types';
+import { bodyWeightEntry, localDateKey } from '@entities/body-weight';
+import {
+  EXPERIENCES,
+  GOALS,
+  PROFILE_SCHEMA_VERSION,
+  type Experience,
+  type Goal,
+  type OnboardingDraft,
+  type Profile,
+} from './types';
 import { PROFILE_MIGRATIONS } from './migrations';
 
 /** Singleton record: the phone belongs to one athlete. */
@@ -53,4 +62,64 @@ export async function saveProfile(profile: Profile, storage: Storage = getStorag
 /** Removes the profile record. */
 export async function deleteProfile(storage: Storage = getStorage()): Promise<void> {
   await storage.remove(STORES.profile, PROFILE_KEY);
+}
+
+/** Key of the unfinished onboarding in the profile store. `readProfile` reads
+    only PROFILE_KEY, so a draft is never taken for a finished profile. */
+export const PROFILE_DRAFT_KEY = 'draft';
+
+/** Number of onboarding screens; a saved step outside 1..this reads back as 1. */
+export const ONBOARDING_STEPS = 6;
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const finiteOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+/** The stored onboarding draft, or null when there is none. A field that is not
+    valid becomes its "not answered" value; ranges are not checked here (UI config).
+    A MigrationError (e.g. `too-new`) propagates unchanged. */
+export async function readOnboardingDraft(storage: Storage = getStorage()): Promise<OnboardingDraft | null> {
+  const stored = await storage.get(STORES.profile, PROFILE_DRAFT_KEY);
+  if (stored === undefined) return null;
+  const raw = migrateRecord(stored, PROFILE_MIGRATIONS, PROFILE_SCHEMA_VERSION) as Record<string, unknown>;
+  const step = raw.step;
+  return {
+    schemaVersion: PROFILE_SCHEMA_VERSION,
+    step: typeof step === 'number' && Number.isInteger(step) && step >= 1 && step <= ONBOARDING_STEPS ? step : 1,
+    goal: (GOALS as readonly unknown[]).includes(raw.goal) ? (raw.goal as Goal) : null,
+    heightCm: finiteOrNull(raw.heightCm),
+    weightKg: finiteOrNull(raw.weightKg),
+    age: finiteOrNull(raw.age),
+    breakMonths: finiteOrNull(raw.breakMonths),
+    experience: (EXPERIENCES as readonly unknown[]).includes(raw.experience) ? (raw.experience as Experience) : null,
+    weightDate: typeof raw.weightDate === 'string' && DATE_PATTERN.test(raw.weightDate) ? raw.weightDate : null,
+  };
+}
+
+/** Writes the whole draft. When it holds a weight, the bodyWeight record of that
+    day is written in the SAME transaction (date = draft.weightDate, else today).
+    Returns the saved draft with `weightDate` filled, so the caller can keep it.
+    A wrong schemaVersion is a caller bug and throws RangeError before any write. */
+export async function saveOnboardingDraft(
+  draft: OnboardingDraft,
+  storage: Storage = getStorage(),
+  now: Date = new Date(),
+): Promise<OnboardingDraft> {
+  if (draft.schemaVersion !== PROFILE_SCHEMA_VERSION) {
+    throw new RangeError(`saveOnboardingDraft expects schemaVersion ${PROFILE_SCHEMA_VERSION}, got ${draft.schemaVersion}`);
+  }
+  if (draft.weightKg === null) {
+    await storage.put(STORES.profile, PROFILE_DRAFT_KEY, draft);
+    return draft;
+  }
+  const date = draft.weightDate ?? localDateKey(now);
+  const saved: OnboardingDraft = { ...draft, weightDate: date };
+  await storage.replaceAll({
+    clear: [],
+    puts: [
+      { store: STORES.profile, key: PROFILE_DRAFT_KEY, value: saved },
+      bodyWeightEntry(date, draft.weightKg),
+    ],
+  });
+  return saved;
 }
