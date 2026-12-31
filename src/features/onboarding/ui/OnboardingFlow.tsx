@@ -1,53 +1,73 @@
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { ONBOARDING_COPY } from '../config/copy';
-import { LAST_BUILT_STEP, TOTAL_STEPS } from '../config/ranges';
-import { bodyValues, breakValues, canLeaveGoal, nextStep, prevStep } from '../model/flow';
+import { finishOnboarding } from '../model/finish';
+import {
+  bodyValues,
+  breakValues,
+  canLeaveDays,
+  canLeaveGoal,
+  canLeaveHealth,
+  daysValues,
+  firstBlockedStep,
+  prevStep,
+  stepAfter,
+} from '../model/flow';
 import { useOnboardingDraft } from '../model/useOnboardingDraft';
 import { BodyStep } from './BodyStep';
 import { BreakStep } from './BreakStep';
+import { DaysStep } from './DaysStep';
 import { GoalStep } from './GoalStep';
-import { StepLayout } from './StepLayout';
+import { HealthStep } from './HealthStep';
+import { SummaryStep } from './SummaryStep';
 
 /* features/onboarding/ui — the onboarding as a whole: loads the saved draft, shows the
-   step it names, saves every answer at once. */
+   step it names, saves every answer at once, and on the summary saves the finished profile. */
 
 /** The route content of /onboarding. Not for use inside another screen. */
 export function OnboardingFlow() {
   const { state, answer, go } = useOnboardingDraft();
+  // In memory only: true after a summary card was tapped, until the summary is shown again.
+  const [fromSummary, setFromSummary] = useState(false);
+  const [finishing, setFinishing] = useState<'idle' | 'saving' | 'failed' | 'saved'>('idle');
+
+  const shown =
+    state.status === 'ready' ? (state.draft.step === 6 ? (firstBlockedStep(state.draft) ?? 6) : state.draft.step) : 0;
+  useEffect(() => {
+    if (shown === 6) setFromSummary(false);
+  }, [shown]);
 
   if (state.status === 'loading') return null;
   if (state.status === 'load-error') {
     // WHY: no step is shown, so an empty draft can never overwrite the stored answers.
     return <p role="alert">{ONBOARDING_COPY.loadError}</p>;
   }
+  // The profile is saved: the plan screen takes over (the gate there reads the saved profile).
+  if (finishing === 'saved') return <Navigate to="/plan" replace />;
 
   const { draft, saveError } = state;
   const error = saveError ? ONBOARDING_COPY.saveError : null;
+  const back = () => void go(prevStep(shown));
+  // "Дальше" after editing from the summary returns to the summary instead of the next step.
+  const next = (step: number) => stepAfter(step, fromSummary, draft);
 
-  if (draft.step > LAST_BUILT_STEP) {
-    // Placeholder until task 06 builds steps 4-6; it never claims the onboarding is finished.
-    return (
-      <StepLayout
-        step={draft.step}
-        total={TOTAL_STEPS}
-        onBack={() => void go(prevStep(draft.step))}
-        title={ONBOARDING_COPY.laterSteps}
-        hint=""
-        nextLabel={ONBOARDING_COPY.next}
-        nextDisabled
-        onNext={() => {}}
-        error={error}
-      />
-    );
-  }
+  const finish = async () => {
+    if (finishing === 'saving') return;
+    setFinishing('saving');
+    const result = await finishOnboarding(draft);
+    setFinishing(result === 'saved' ? 'saved' : result === 'failed' ? 'failed' : 'idle');
+  };
 
-  switch (draft.step) {
+  // WHY: plan 06 step 12 - every Back/"Дальше" uses the SHOWN step, which can differ from draft.step
+  // when the summary is replaced by the first unanswered step.
+  switch (shown) {
     case 1:
       return (
         <GoalStep
           value={draft.goal}
           onChange={(goal) => answer({ goal })}
           onNext={() => {
-            if (canLeaveGoal(draft)) void go(nextStep(1));
+            if (canLeaveGoal(draft)) void go(next(1));
           }}
           error={error}
         />
@@ -57,20 +77,61 @@ export function OnboardingFlow() {
         <BodyStep
           {...bodyValues(draft)}
           onChange={answer}
-          onBack={() => void go(prevStep(draft.step))}
+          onBack={back}
           // WHY: plan step 11 - "Дальше" saves the 3 shown values even if untouched, so the weight exists after screen 2.
-          onNext={() => void go(nextStep(draft.step), bodyValues(draft))}
+          onNext={() => void go(next(2), bodyValues(draft))}
+          error={error}
+        />
+      );
+    case 3:
+      return (
+        <BreakStep
+          {...breakValues(draft)}
+          onChange={answer}
+          onBack={back}
+          onNext={() => void go(next(3), breakValues(draft))}
+          error={error}
+        />
+      );
+    case 4:
+      return (
+        <DaysStep
+          {...daysValues(draft)}
+          onChange={answer}
+          onBack={back}
+          onNext={() => {
+            if (canLeaveDays(draft)) void go(next(4), daysValues(draft));
+          }}
+          error={error}
+        />
+      );
+    case 5:
+      return (
+        <HealthStep
+          soreAreas={draft.soreAreas}
+          doctorFlags={draft.doctorFlags}
+          doctorConfirmed={draft.doctorConfirmed}
+          healthDetails={draft.healthDetails}
+          onChange={answer}
+          onBack={back}
+          onNext={() => {
+            if (canLeaveHealth(draft)) void go(next(5));
+          }}
           error={error}
         />
       );
     default:
       return (
-        <BreakStep
-          {...breakValues(draft)}
-          onChange={answer}
-          onBack={() => void go(prevStep(draft.step))}
-          onNext={() => void go(nextStep(draft.step), breakValues(draft))}
-          error={error}
+        <SummaryStep
+          draft={draft}
+          saving={finishing === 'saving'}
+          onOpenStep={(step) => {
+            setFromSummary(true);
+            void go(step);
+          }}
+          onBack={() => void go(5)}
+          onFinish={() => void finish()}
+          error={finishing === 'failed' || saveError ? ONBOARDING_COPY.saveError : null}
         />
       );
   }

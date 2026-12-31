@@ -18,10 +18,8 @@ export const ONBOARDING_DEFAULTS = {
   age: 30,
   breakMonths: 6,
   experience: 'intermediate',
+  minutes: 60,
 } as const;
 
 /** Screens of the whole onboarding. */
 export const TOTAL_STEPS = ONBOARDING_STEPS;
-
-/** Last screen that exists; later screens are a placeholder until task 06. */
-export const LAST_BUILT_STEP = 3;

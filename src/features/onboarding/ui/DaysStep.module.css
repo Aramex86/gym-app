@@ -1,0 +1,17 @@
+.count {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  /* WHY: review P1 - on a 360 px phone the picker needs the full 320 px for 44 px days, so the card
+     takes back the layout side padding and the picker takes back the card padding. */
+  margin-inline: calc(-1 * var(--space-5));
+}
+.picker { margin-inline: calc(-1 * var(--space-4)); }
+.number { margin: 0; }
+.unit { margin: 0; font-weight: 700; }
+.advice { margin: 0; color: var(--text-muted); }
+.label { margin: var(--space-2) 0 0; font-size: 16px; line-height: 1.35; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }

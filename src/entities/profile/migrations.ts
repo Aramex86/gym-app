@@ -9,4 +9,10 @@ import type { MigrationStep } from '@shared/libs/storage';
     plan without it. */
 export const PROFILE_MIGRATIONS: readonly MigrationStep[] = [
   { from: 0, to: 1, upgrade: (v) => ({ ...v, doctorConfirmed: v.doctorConfirmed === true }) },
+  // Version 1 had no `healthDetails`; it starts empty (plan 06 step 1).
+  {
+    from: 1,
+    to: 2,
+    upgrade: (v) => ({ ...v, healthDetails: typeof v.healthDetails === 'string' ? v.healthDetails : '' }),
+  },
 ];

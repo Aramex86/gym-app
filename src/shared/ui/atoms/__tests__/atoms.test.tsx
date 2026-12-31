@@ -17,4 +17,15 @@ describe('shared/ui/atoms', () => {
   it('Chip tells its state', () => {
     expect(html(<Chip selected onChange={() => undefined}>Штанга</Chip>)).toContain('aria-pressed="true"');
   });
+
+  it('Chip tile look adds the tile class and keeps aria-pressed', () => {
+    const tile = html(<Chip look="tile" tone="warn" selected onChange={() => undefined}>Сердце</Chip>);
+    expect(tile).toContain('tile');
+    expect(tile).toContain('warn');
+    expect(tile).toContain('aria-pressed="true"');
+  });
+
+  it('Chip without look renders without the tile class', () => {
+    expect(html(<Chip selected onChange={() => undefined}>Штанга</Chip>)).not.toContain('tile');
+  });
 });

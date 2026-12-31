@@ -3,8 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage, type Storage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
-import { EMPTY_DRAFT, PROFILE_KEY, saveOnboardingDraft, saveProfile, type Profile } from '@entities/profile';
-import { bodyValues, breakValues, canLeaveGoal, gateView, nextStep, prevStep } from '../model/flow';
+import { EMPTY_DRAFT, PROFILE_KEY, PROFILE_SCHEMA_VERSION, saveOnboardingDraft, saveProfile, type Profile } from '@entities/profile';
+import {
+  bodyValues,
+  breakValues,
+  buildProfile,
+  canLeaveDays,
+  canLeaveGoal,
+  canLeaveHealth,
+  daysValues,
+  firstBlockedStep,
+  gateView,
+  nextStep,
+  prevStep,
+  stepAfter,
+  toggleDoctor,
+} from '../model/flow';
 import { loadDraft, loadProfileStatus } from '../model/load';
 
 const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight];
@@ -70,11 +84,107 @@ describe('loaders', () => {
     expect(await loadProfileStatus(empty)).toBe('none');
 
     const done = makeStorage();
-    await saveProfile({ schemaVersion: 1 } as Profile, done);
+    await saveProfile({ schemaVersion: PROFILE_SCHEMA_VERSION } as Profile, done);
     expect(await loadProfileStatus(done)).toBe('done');
 
     const broken = makeStorage();
-    await broken.put(STORES.profile, PROFILE_KEY, { schemaVersion: 2 });
+    await broken.put(STORES.profile, PROFILE_KEY, { schemaVersion: PROFILE_SCHEMA_VERSION + 1 });
     expect(await loadProfileStatus(broken)).toBe('error');
+  });
+
+  it('keeps a profile with an unconfirmed doctor flag out of the app, and lets a confirmed one in', async () => {
+    const blocked = makeStorage();
+    await saveProfile(
+      { schemaVersion: PROFILE_SCHEMA_VERSION, medical: { bloodPressure: true }, doctorConfirmed: false } as unknown as Profile,
+      blocked,
+    );
+    expect(await loadProfileStatus(blocked)).toBe('none');
+
+    const confirmed = makeStorage();
+    await saveProfile(
+      { schemaVersion: PROFILE_SCHEMA_VERSION, medical: { bloodPressure: true }, doctorConfirmed: true } as unknown as Profile,
+      confirmed,
+    );
+    expect(await loadProfileStatus(confirmed)).toBe('done');
+  });
+
+  it('closes /plan when a finished profile is followed by a draft with an unconfirmed doctor flag', async () => {
+    const storage = makeStorage();
+    await saveProfile({ schemaVersion: PROFILE_SCHEMA_VERSION, medical: {}, doctorConfirmed: false } as unknown as Profile, storage);
+    expect(await loadProfileStatus(storage)).toBe('done');
+    await saveOnboardingDraft({ ...EMPTY_DRAFT, step: 5, doctorFlags: ['bloodPressure'], doctorConfirmed: false }, storage);
+    expect(await loadProfileStatus(storage)).toBe('none');
+    await saveOnboardingDraft({ ...EMPTY_DRAFT, step: 5, doctorFlags: ['bloodPressure'], doctorConfirmed: true }, storage);
+    expect(await loadProfileStatus(storage)).toBe('done');
+  });
+});
+
+const COMPLETE = {
+  ...STEP_3,
+  step: 6,
+  days: ['mon', 'wed', 'fri'] as const,
+  minutes: 75,
+  equipment: ['barbell', 'dumbbells'] as const,
+  soreAreas: ['knees'] as const,
+};
+const complete = (patch = {}) => ({ ...COMPLETE, days: [...COMPLETE.days], equipment: [...COMPLETE.equipment], soreAreas: [...COMPLETE.soreAreas], ...patch });
+
+describe('days and health rules', () => {
+  it('shows 60 minutes while unanswered', () => {
+    expect(daysValues(EMPTY_DRAFT).minutes).toBe(60);
+    expect(daysValues({ ...EMPTY_DRAFT, minutes: 90 }).minutes).toBe(90);
+  });
+
+  it('leaves screen 4 only with a day and a piece of equipment', () => {
+    expect(canLeaveDays({ ...EMPTY_DRAFT, days: [], equipment: ['barbell'] })).toBe(false);
+    expect(canLeaveDays({ ...EMPTY_DRAFT, days: ['mon'], equipment: [] })).toBe(false);
+    expect(canLeaveDays({ ...EMPTY_DRAFT, days: ['mon'], equipment: ['barbell'] })).toBe(true);
+  });
+
+  it('takes the confirmation off on every doctor toggle', () => {
+    const confirmed = { doctorFlags: ['heart' as const], doctorConfirmed: true };
+    expect(toggleDoctor(confirmed, 'surgery')).toEqual({ doctorFlags: ['heart', 'surgery'], doctorConfirmed: false });
+    expect(toggleDoctor(confirmed, 'heart')).toEqual({ doctorFlags: [], doctorConfirmed: false });
+    expect(toggleDoctor({ doctorFlags: ['freshInjury'] }, 'heart').doctorFlags).toEqual(['heart', 'freshInjury']);
+  });
+
+  it('blocks screen 5 only for an unconfirmed doctor flag', () => {
+    expect(canLeaveHealth({ doctorFlags: ['bloodPressure'], doctorConfirmed: false })).toBe(false);
+    expect(canLeaveHealth({ doctorFlags: ['bloodPressure'], doctorConfirmed: true })).toBe(true);
+    expect(canLeaveHealth({ doctorFlags: [], doctorConfirmed: false })).toBe(true);
+  });
+
+  it('saves the blocked step, not the summary, after Next when editing from the summary', () => {
+    expect(stepAfter(3, true, complete({ days: [] }))).toBe(4);
+    expect(stepAfter(3, true, complete({ doctorFlags: ['heart'] }))).toBe(5);
+    expect(stepAfter(4, true, complete())).toBe(6);
+    expect(stepAfter(3, false, complete({ days: [] }))).toBe(4);
+    expect(stepAfter(1, false, complete())).toBe(2);
+  });
+
+  it('names the first screen that is not answered', () => {
+    expect(firstBlockedStep({ ...complete(), goal: null })).toBe(1);
+    expect(firstBlockedStep(complete({ days: [] }))).toBe(4);
+    expect(firstBlockedStep(complete({ doctorFlags: ['heart'] }))).toBe(5);
+    expect(firstBlockedStep(complete())).toBeNull();
+  });
+
+  it('builds the profile only from a complete draft', () => {
+    expect(buildProfile(complete({ doctorFlags: ['bloodPressure'], doctorConfirmed: false }))).toBeNull();
+    const profile = buildProfile(complete({ doctorFlags: ['bloodPressure'], doctorConfirmed: true, healthDetails: 'x'.repeat(600) }));
+    expect(profile).toMatchObject({
+      schemaVersion: PROFILE_SCHEMA_VERSION,
+      goal: 'mass',
+      minutes: 75,
+      days: ['mon', 'wed', 'fri'],
+      equipment: ['barbell', 'dumbbells'],
+      soreAreas: ['knees'],
+      doctorConfirmed: true,
+    });
+    expect(profile?.medical).toEqual({
+      heart: false, bloodPressure: true, surgery: false, freshInjury: false,
+      diabetes: false, kidney: false, stomach: false,
+    });
+    expect(profile?.healthDetails).toHaveLength(500);
   });
 });

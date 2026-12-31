@@ -2,8 +2,16 @@
    Types hold the onboarding answers; api.ts reads and writes the record on
    the phone (task 02). */
 
-export type { Experience, Goal, MedicalFlags, OnboardingDraft, Profile, WeekDay } from './types';
-export { EMPTY_DRAFT, EXPERIENCES, GOALS, PROFILE_SCHEMA_VERSION } from './types';
+export type { DoctorFlag, Experience, Goal, MedicalFlags, OnboardingDraft, Profile, WeekDay } from './types';
+export {
+  DOCTOR_FLAGS,
+  EMPTY_DRAFT,
+  EXPERIENCES,
+  GOALS,
+  PROFILE_SCHEMA_VERSION,
+  SESSION_MINUTES,
+  doctorBlocks,
+} from './types';
 export { PROFILE_MIGRATIONS } from './migrations';
 export {
   ONBOARDING_STEPS,

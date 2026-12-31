@@ -5,7 +5,7 @@ import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage, type Storage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
 import { listBodyWeights, localDateKey } from '@entities/body-weight';
-import { EMPTY_DRAFT, PROFILE_DRAFT_KEY, readOnboardingDraft, readProfile, saveOnboardingDraft } from '../index';
+import { EMPTY_DRAFT, PROFILE_DRAFT_KEY, PROFILE_SCHEMA_VERSION, readOnboardingDraft, readProfile, saveOnboardingDraft } from '../index';
 
 const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight];
 const makeStorage = (): Storage => createStorage(createMemoryDriver(ALL), ALL);
@@ -57,8 +57,56 @@ describe('onboarding draft', () => {
 
   it('rejects a stored draft from a newer schema with too-new', async () => {
     const storage = makeStorage();
-    await storage.put(STORES.profile, PROFILE_DRAFT_KEY, { ...DRAFT_AT_STEP_3, schemaVersion: 2 });
+    await storage.put(STORES.profile, PROFILE_DRAFT_KEY, { ...DRAFT_AT_STEP_3, schemaVersion: PROFILE_SCHEMA_VERSION + 1 });
     await expect(readOnboardingDraft(storage)).rejects.toMatchObject({ code: 'too-new' });
+  });
+
+  it('normalises the days, health and equipment answers of a stored draft', async () => {
+    const storage = makeStorage();
+    await storage.put(STORES.profile, PROFILE_DRAFT_KEY, {
+      ...DRAFT_AT_STEP_3,
+      days: ['fri', 'mon', 'xx', 'mon'],
+      minutes: 50,
+      equipment: ['barbell', 'body-weight', 'rope'],
+      soreAreas: ['knees', 'tail'],
+      doctorFlags: ['heart', 'diabetes'],
+      doctorConfirmed: 'yes',
+      healthDetails: 'a'.repeat(600),
+    });
+    const read = await readOnboardingDraft(storage);
+    expect(read).toMatchObject({
+      days: ['mon', 'fri'],
+      minutes: null,
+      equipment: ['barbell'],
+      soreAreas: ['knees'],
+      doctorFlags: ['heart'],
+      doctorConfirmed: false,
+    });
+    expect(read?.healthDetails).toHaveLength(500);
+  });
+
+  it('an old draft without the new fields reads with the empty values', async () => {
+    const storage = makeStorage();
+    await storage.put(STORES.profile, PROFILE_DRAFT_KEY, {
+      schemaVersion: 1,
+      step: 3,
+      goal: 'mass',
+      heightCm: 182,
+      weightKg: 84,
+      age: 35,
+    });
+    const read = await readOnboardingDraft(storage);
+    expect(read).toMatchObject({
+      schemaVersion: PROFILE_SCHEMA_VERSION,
+      goal: 'mass',
+      days: EMPTY_DRAFT.days,
+      minutes: EMPTY_DRAFT.minutes,
+      equipment: EMPTY_DRAFT.equipment,
+      soreAreas: EMPTY_DRAFT.soreAreas,
+      doctorFlags: EMPTY_DRAFT.doctorFlags,
+      doctorConfirmed: EMPTY_DRAFT.doctorConfirmed,
+      healthDetails: EMPTY_DRAFT.healthDetails,
+    });
   });
 
   it('rejects a wrong schemaVersion on save and writes nothing', async () => {
