@@ -42,6 +42,8 @@ describe('templates', () => {
 
 describe('generatePlan matrix', () => {
   it('1176 runs: ready without a forbidden exercise, or not-enough', () => {
+    // WHY: one expect at the end. An expect per exercise made this test time out on CI.
+    const broken: string[] = [];
     let runs = 0;
     for (let n = 1; n <= 7; n += 1) {
       for (const area of SORE_AREAS) {
@@ -50,20 +52,23 @@ describe('generatePlan matrix', () => {
             runs += 1;
             const plan = generatePlan(input({ days: WEEK.slice(0, n), soreAreas: [area], equipment: [equipment], minutes }), TODAY);
             if (plan.status === 'not-enough') continue;
-            expect(plan.status).toBe('ready');
-            expect(plan.weeks).toHaveLength(4);
+            const check = (ok: boolean, rule: string) => {
+              if (!ok) broken.push(`${rule}: ${n} days, ${area}, ${equipment}, ${minutes} min`);
+            };
+            const { min, max } = EXERCISE_COUNT[minutes];
+            check(plan.status === 'ready', 'status');
+            check(plan.weeks.length === 4, '4 weeks');
             for (const week of plan.weeks) {
-              expect(week.days).toHaveLength(Math.min(n, 4));
+              check(week.days.length === Math.min(n, 4), 'days in a week');
               for (const d of week.days) {
-                const ids = d.exercises.map((e) => e.exerciseId);
-                expect(new Set(ids).size).toBe(ids.length);
-                expect(d.exercises.length).toBeGreaterThanOrEqual(EXERCISE_COUNT[minutes].min);
-                expect(d.exercises.length).toBeLessThanOrEqual(EXERCISE_COUNT[minutes].max);
-                for (const e of d.exercises) {
-                  const found = EXERCISES.find((x) => x.id === e.exerciseId);
-                  expect(found).toBeDefined();
-                  expect([equipment, 'body-weight']).toContain(found!.equipment);
-                  expect(found!.soreAreas).not.toContain(area);
+                const ids = d.exercises.map((x) => x.exerciseId);
+                check(new Set(ids).size === ids.length, 'no exercise twice in a day');
+                check(ids.length >= min && ids.length <= max, 'number of exercises');
+                for (const id of ids) {
+                  const found = EXERCISES.find((x) => x.id === id);
+                  check(found !== undefined, 'known exercise');
+                  check(found?.equipment === equipment || found?.equipment === 'body-weight', 'equipment');
+                  check(found?.soreAreas.includes(area) === false, 'sore area');
                 }
               }
             }
@@ -71,6 +76,7 @@ describe('generatePlan matrix', () => {
         }
       }
     }
+    expect(broken).toEqual([]);
     expect(runs).toBe(1176);
   });
 
