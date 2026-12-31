@@ -50,3 +50,20 @@ export function currentWeek(startDate: string, today: Date): PlanWeekNumber {
   if (since < 0) return 1;
   return Math.min(Math.floor(since / 7) + 1, 4) as PlanWeekNumber;
 }
+
+/** Local date key of the plan day (week 1..4, weekDay) of a plan starting on startDate:
+    the one date in [start + (week-1)*7, start + week*7) whose week day is weekDay.
+    Throws RangeError on a bad key.
+    @param startDate plan start key
+    @param week plan week, 1..4
+    @param weekDay the training day within that week */
+export function planDayDate(startDate: string, week: number, weekDay: WeekDay): string {
+  const start = parseKey(startDate);
+  const from = (week - 1) * 7;
+  for (let offset = from; offset < from + 7; offset += 1) {
+    // WHY: plan step 2 - new Date(y, m, d + n) is DST safe, unlike adding 24h.
+    const candidate = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
+    if (candidate.getDay() === JS_DAY[weekDay]) return localDateKey(candidate);
+  }
+  throw new RangeError('unreachable: a week always contains every week day');
+}

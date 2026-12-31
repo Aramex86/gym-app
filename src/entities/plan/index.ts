@@ -13,6 +13,6 @@ export type {
 } from './types';
 export { PLAN_SCHEMA_VERSION, PLAN_WEEKS } from './types';
 export { generatePlan, type PlanInput } from './generate';
-export { currentWeek } from './schedule';
+export { currentWeek, planDayDate } from './schedule';
 export { healthBasis, sameHealth } from './basis';
-export { planRecord, readCurrentPlan, saveProfileWithPlan } from './api';
+export { planRecord, readCurrentPlan, savePlanVersion, saveProfileWithPlan } from './api';
