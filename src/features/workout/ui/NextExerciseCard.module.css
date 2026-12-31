@@ -1,0 +1,14 @@
+.card { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 68px; padding: var(--space-4); border: 0; border-radius: var(--radius-lg); text-align: left; cursor: pointer; }
+.text { flex: 1; min-width: 0; }
+.caption,
+.name { display: block; }
+.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.icon { flex: none; display: inline-flex; }
+.dark { background: var(--surface); }
+.dark .caption { color: var(--text-muted); }
+.dark .name,
+.dark .icon { color: var(--text); }
+.main { background: var(--action); }
+.main .caption,
+.main .name,
+.main .icon { color: var(--on-accent); }
