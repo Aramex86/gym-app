@@ -1,0 +1,7 @@
+.bar { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.text { flex: 1; min-width: 0; }
+.title,
+.minutes { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.title { color: var(--text); }
+.minutes { color: var(--text-muted); }
+.pain { width: auto; min-height: var(--tap-min); padding: 0 var(--space-4); }
