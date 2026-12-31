@@ -176,7 +176,7 @@ export function DesignSystemPage() {
 
       <h2 className="text-heading">features/today</h2>
       <Sample name="WorkoutHero">
-        <WorkoutHero title="Грудь и спина" details="6 упражнений, около часа" onStart={noop} />
+        <WorkoutHero title="Грудь и спина" details="6 упражнений, около часа" action={{ label: 'Начать тренировку', onPress: noop }} />
       </Sample>
 
       <h2 className="text-heading">features/workout</h2>

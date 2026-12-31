@@ -30,7 +30,7 @@ const profile = (): Profile => ({
 });
 
 const makeHarness = () => {
-  const stores = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan];
+  const stores = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan, STORES.workout];
   const driver = createMemoryDriver(stores);
   const storage: Storage = createStorage(driver, stores);
   const dump = () => driver.dump();
@@ -48,7 +48,7 @@ describe('backup api', () => {
     await saveSettings({ schemaVersion: 1, accessCode: '42', lastBackupAt: '2026-12-01T00:00:00.000Z' }, storage);
     const file = await createBackup(storage);
     await storage.deleteAll();
-    expect(dump()).toEqual({ profile: {}, settings: {}, bodyWeight: {}, plan: {} });
+    expect(dump()).toEqual({ profile: {}, settings: {}, bodyWeight: {}, plan: {}, workout: {} });
     await restoreBackup(backupToJson(file), storage);
     expect(await readProfile(storage)).toEqual(saved);
     const settings = await readSettings(storage);

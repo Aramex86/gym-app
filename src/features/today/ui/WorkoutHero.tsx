@@ -1,25 +1,27 @@
 import { Button } from '@shared/ui/atoms/Button';
 import { Plate } from '@shared/ui/atoms/Plate';
-import { START_WORKOUT } from '../config/copy';
 import styles from './WorkoutHero.module.css';
 
-/* features/today — the workout of the day. Without onStart it is a rest day: no main button. */
+/* features/today/ui/WorkoutHero — the Today card (FSAA features ui). Without an action there is no
+   main button (rest day, finished). The button label comes from the caller. */
 
 export interface WorkoutHeroProps {
   title: string;
   details: string;
-  onStart?: () => void;
+  /** null/absent = no main button (rest day, finished). */
+  action?: { label: string; onPress: () => void } | null;
 }
 
-export function WorkoutHero({ title, details, onStart }: WorkoutHeroProps) {
+/** The card with title, one line and at most one main button. Not for lists of workouts. */
+export function WorkoutHero({ title, details, action }: WorkoutHeroProps) {
   return (
     <section className={styles.hero}>
       <Plate size={290} className={styles.plate} />
       <h2 className={`text-title-lg ${styles.title}`}>{title}</h2>
       <p className={styles.details}>{details}</p>
-      {onStart && (
-        <Button className={styles.start} onClick={onStart}>
-          {START_WORKOUT}
+      {action && (
+        <Button variant="main" className={styles.start} onClick={action.onPress}>
+          {action.label}
         </Button>
       )}
     </section>

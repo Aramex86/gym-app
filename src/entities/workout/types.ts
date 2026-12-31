@@ -1,7 +1,8 @@
 /* entities/workout/types — the closed decision/rule unions and the immutable
    input/result contracts of the workout entity (FSAA entities layer).
-   Pure, typed, no storage, no clock, no React, no network: callers supply
-   every value, this slice only derives and guards decisions. */
+   It also holds the shape of the stored workout (docs/plan.md section 6).
+   Pure, typed, no React, no network: callers supply every value, this
+   file only declares shapes. */
 
 /** Repeatable rep bounds for one exercise; mirrors the exercise entity shape
  *  locally so the workout entity never depends on another entity. */
@@ -50,4 +51,50 @@ export interface WeightRuleResult {
   readonly weightKg: number | null;
   readonly reps: number;
   readonly rule: WeightRule;
+}
+
+/** Schema version of one stored workout record; a change needs a migration and a test. */
+export const WORKOUT_SCHEMA_VERSION = 1;
+
+/** active = started, not finished; finished = done; reviewed = the model review is done. */
+export const WORKOUT_STATES = ['active', 'finished', 'reviewed'] as const;
+export type WorkoutState = (typeof WORKOUT_STATES)[number];
+
+/** Local copy of the profile week day, so this slice imports no other entity. */
+export type WorkoutWeekDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+/** One done set of a workout. */
+export interface WorkoutSet {
+  exerciseId: string;
+  /** null = own body weight. */
+  weightKg: number | null;
+  reps: number;
+  /** 1 = very easy .. 5 = limit. */
+  rating: number;
+  pain: boolean;
+}
+
+/** The plan day the workout was started from, copied at the start. */
+export interface WorkoutPlanDay {
+  planVersion: number;
+  /** 1..4 */
+  week: number;
+  weekDay: WorkoutWeekDay;
+  title: string;
+  /** Order of the plan day. */
+  exerciseIds: string[];
+}
+
+/** One stored workout. Key in the `workout` store = `id`. */
+export interface StoredWorkout {
+  /** = WORKOUT_SCHEMA_VERSION. */
+  schemaVersion: number;
+  /** Record key, unique. */
+  id: string;
+  /** Local 'YYYY-MM-DD' of the start. */
+  date: string;
+  planDay: WorkoutPlanDay;
+  sets: WorkoutSet[];
+  comment: string;
+  state: WorkoutState;
 }

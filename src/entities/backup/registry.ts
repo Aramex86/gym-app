@@ -6,10 +6,12 @@ import { profileRecord } from '@entities/profile';
 import { settingsRecord } from '@entities/settings';
 import { bodyWeightRecord } from '@entities/body-weight';
 import { planRecord } from '@entities/plan';
+import { workoutRecord } from '@entities/workout';
 
 export const RECORD_BACKUPS: readonly RecordBackup[] = [
   profileRecord,
   settingsRecord,
   bodyWeightRecord,
   planRecord,
+  workoutRecord,
 ];
