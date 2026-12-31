@@ -5,5 +5,11 @@ import type { RecordBackup } from '@shared/libs/storage';
 import { profileRecord } from '@entities/profile';
 import { settingsRecord } from '@entities/settings';
 import { bodyWeightRecord } from '@entities/body-weight';
+import { planRecord } from '@entities/plan';
 
-export const RECORD_BACKUPS: readonly RecordBackup[] = [profileRecord, settingsRecord, bodyWeightRecord];
+export const RECORD_BACKUPS: readonly RecordBackup[] = [
+  profileRecord,
+  settingsRecord,
+  bodyWeightRecord,
+  planRecord,
+];

@@ -87,6 +87,7 @@ Placement follows the three FSAA rules: a component is in `shared/ui` only when 
 | `shared/ui/atoms` | Button, IconButton, Icon, Chip, CheckMark, Plate | used by several features |
 | `shared/ui/molecules` | SegmentedControl, ListRow, BottomMenu, ConfirmCard | used by several features or pages |
 | `features/onboarding` | StepHeader, ChoiceCard, DayPicker, Ruler, Drum | onboarding only |
+| `features/plan` | DayCard, ExerciseRow | Plan only |
 | `features/today` | WorkoutHero | Today only |
 | `features/workout` | ActiveSet, NumberField, RatingBar, SetRow, RestTimer | workout only |
 | `features/workout-review` | StatTile, ChangeRow | report and review only |

@@ -22,5 +22,6 @@ export {
   profileRecord,
   readProfile,
   saveProfile,
+  profileEntry,
   deleteProfile,
 } from './api';

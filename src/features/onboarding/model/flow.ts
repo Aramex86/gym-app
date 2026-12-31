@@ -16,9 +16,16 @@ import { AGE_RANGE, BODY_MEASURES, BREAK_MONTHS, ONBOARDING_DEFAULTS, TOTAL_STEP
 import type { WeekDay } from '../config/weekDays';
 
 /** What the main-screen gate knows about the profile on the phone. */
-export type ProfileStatus = 'loading' | 'none' | 'error' | 'done';
+export type ProfileStatus = 'loading' | 'none' | 'error' | 'stale' | 'done';
 /** What the gate shows. */
-export type GateView = 'wait' | 'redirect' | 'error' | 'show';
+export type GateView = 'wait' | 'redirect' | 'summary' | 'error' | 'show';
+
+/** The step a link asks for: '?step=4' -> 4, '?step=6' -> 6, anything else -> null.
+    @param search the query string with its leading '?', or '' */
+export function requestedStep(search: string): 4 | 6 | null {
+  const value = new URLSearchParams(search).get('step');
+  return value === '4' ? 4 : value === '6' ? 6 : null;
+}
 
 /** The screen after `step`, never past the last one. */
 export function nextStep(step: number): number {
@@ -125,6 +132,8 @@ export function gateView(status: ProfileStatus): GateView {
       return 'wait';
     case 'none':
       return 'redirect';
+    case 'stale':
+      return 'summary';
     case 'error':
       return 'error';
     case 'done':

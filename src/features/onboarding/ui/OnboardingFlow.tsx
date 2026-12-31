@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { ONBOARDING_COPY } from '../config/copy';
 import { finishOnboarding } from '../model/finish';
 import {
@@ -11,6 +11,7 @@ import {
   daysValues,
   firstBlockedStep,
   prevStep,
+  requestedStep,
   stepAfter,
 } from '../model/flow';
 import { useOnboardingDraft } from '../model/useOnboardingDraft';
@@ -27,6 +28,7 @@ import { SummaryStep } from './SummaryStep';
 /** The route content of /onboarding. Not for use inside another screen. */
 export function OnboardingFlow() {
   const { state, answer, go } = useOnboardingDraft();
+  const [params, setParams] = useSearchParams();
   // In memory only: true after a summary card was tapped, until the summary is shown again.
   const [fromSummary, setFromSummary] = useState(false);
   const [finishing, setFinishing] = useState<'idle' | 'saving' | 'failed' | 'saved'>('idle');
@@ -36,6 +38,18 @@ export function OnboardingFlow() {
   useEffect(() => {
     if (shown === 6) setFromSummary(false);
   }, [shown]);
+
+  // WHY: plan 07 assumption 4 - links /onboarding?step=4 and ?step=6 move the draft there once,
+  // then the parameter goes away so a later reload does not repeat the jump.
+  const search = params.toString();
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const wanted = requestedStep(search === '' ? '' : `?${search}`);
+    if (wanted === null) return;
+    setFromSummary(wanted === 4);
+    void go(wanted);
+    setParams({}, { replace: true });
+  }, [state.status]); // runs once when the draft is ready, not on every later answer
 
   if (state.status === 'loading') return null;
   if (state.status === 'load-error') {
@@ -131,7 +145,13 @@ export function OnboardingFlow() {
           }}
           onBack={() => void go(5)}
           onFinish={() => void finish()}
-          error={finishing === 'failed' || saveError ? ONBOARDING_COPY.saveError : null}
+          error={
+            finishing === 'failed'
+              ? ONBOARDING_COPY.planSaveError
+              : saveError
+                ? ONBOARDING_COPY.saveError
+                : null
+          }
         />
       );
   }

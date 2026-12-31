@@ -19,6 +19,8 @@ export function OnboardingGate({ children }: OnboardingGateProps) {
       return null;
     case 'redirect':
       return <Navigate to="/onboarding" replace />;
+    case 'summary':
+      return <Navigate to="/onboarding?step=6" replace />;
     case 'error':
       // WHY: a read error is not "no profile"; sending the user to the onboarding could overwrite answers.
       return <p role="alert">{ONBOARDING_COPY.gateError}</p>;
