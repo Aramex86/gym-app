@@ -17,6 +17,21 @@ const workout = (id: string, date: string): StoredWorkout => ({
   sets: [{ exerciseId: 'bench', weightKg: 40, reps: 8, rating: 3, pain: false }],
   comment: '',
   state: 'finished',
+  exercises: [
+    {
+      exerciseId: 'bench',
+      name: 'Жим штанги лёжа',
+      weightKg: 40,
+      sets: 3,
+      reps: 8,
+      repRange: { min: 8, max: 10 },
+      weightStepKg: 2.5,
+      pain: false,
+    },
+  ],
+  startedAt: null,
+  rest: null,
+  currentExerciseId: null,
 });
 
 describe('workout api', () => {
@@ -34,7 +49,7 @@ describe('workout api', () => {
 
   it('rejects a record from a newer schema', async () => {
     const storage = harness();
-    await storage.put(STORES.workout, 'a', { ...workout('a', '2027-01-04'), schemaVersion: 2 } as never);
+    await storage.put(STORES.workout, 'a', { ...workout('a', '2027-01-04'), schemaVersion: WORKOUT_SCHEMA_VERSION + 1 } as never);
     await expect(listWorkouts(storage)).rejects.toBeInstanceOf(MigrationError);
   });
 

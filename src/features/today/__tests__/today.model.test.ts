@@ -41,6 +41,10 @@ const workout = (partial: Partial<StoredWorkout>): StoredWorkout => ({
   sets: [],
   comment: '',
   state: 'finished',
+  exercises: [],
+  startedAt: null,
+  rest: null,
+  currentExerciseId: null,
   ...partial,
 });
 const sets = (weights: (number | null)[], reps = 8, exerciseId = BENCH) =>

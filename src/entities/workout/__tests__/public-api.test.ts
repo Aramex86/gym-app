@@ -11,6 +11,9 @@ import {
   getWorkingWeightKg,
   listWorkouts,
   workoutRecord,
+  saveWorkout,
+  workoutEntry,
+  WORKOUT_MIGRATIONS,
   isModelDecisionAllowed,
   recommendNextExercise,
   type Decision,
@@ -61,7 +64,10 @@ describe('workout public API barrel', () => {
 
   it('exports the stored workout read api and backup entry', () => {
     expect(typeof listWorkouts).toBe('function');
+    expect(typeof saveWorkout).toBe('function');
+    expect(typeof workoutEntry).toBe('function');
+    expect(WORKOUT_MIGRATIONS).toHaveLength(1);
     expect(workoutRecord.store).toBe('workout');
-    expect(WORKOUT_SCHEMA_VERSION).toBe(1);
+    expect(WORKOUT_SCHEMA_VERSION).toBe(2);
   });
 });

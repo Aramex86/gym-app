@@ -54,7 +54,7 @@ export interface WeightRuleResult {
 }
 
 /** Schema version of one stored workout record; a change needs a migration and a test. */
-export const WORKOUT_SCHEMA_VERSION = 1;
+export const WORKOUT_SCHEMA_VERSION = 2;
 
 /** active = started, not finished; finished = done; reviewed = the model review is done. */
 export const WORKOUT_STATES = ['active', 'finished', 'reviewed'] as const;
@@ -72,6 +72,29 @@ export interface WorkoutSet {
   /** 1 = very easy .. 5 = limit. */
   rating: number;
   pain: boolean;
+}
+
+/** One exercise of the workout, copied from the plan day at the start. */
+export interface WorkoutExercise {
+  exerciseId: string;
+  name: string;
+  /** Planned weight; null = own body weight. */
+  weightKg: number | null;
+  /** Planned sets. */
+  sets: number;
+  /** Planned reps. */
+  reps: number;
+  repRange: RepRange;
+  /** Step of the catalogue; null = own body weight. */
+  weightStepKg: number | null;
+  /** "Болит" marked: the remaining sets are closed. */
+  pain: boolean;
+}
+
+/** Rest after a set: the end time is stored, the screen only reads the clock. */
+export interface WorkoutRest {
+  endsAt: number;
+  totalSeconds: number;
 }
 
 /** The plan day the workout was started from, copied at the start. */
@@ -97,4 +120,9 @@ export interface StoredWorkout {
   sets: WorkoutSet[];
   comment: string;
   state: WorkoutState;
+  exercises: WorkoutExercise[];
+  /** Start time, ms since epoch; null after migration from v1. */
+  startedAt: number | null;
+  rest: WorkoutRest | null;
+  currentExerciseId: string | null;
 }
