@@ -17,9 +17,11 @@ export interface DrumProps {
   max: number;
   value: number;
   onChange: (value: number) => void;
+  /** Optional accessible name of each non-empty row, for example "6 мес.". */
+  rowLabel?: (value: number) => string;
 }
 
-export function Drum({ label, valueText, min, max, value, onChange }: DrumProps) {
+export function Drum({ label, valueText, min, max, value, onChange, rowLabel }: DrumProps) {
   const drag = useRef<{ y: number; from: number; moved: boolean } | null>(null);
   const set = (next: number) => {
     const safe = clamp(next, min, max);
@@ -67,6 +69,7 @@ export function Drum({ label, valueText, min, max, value, onChange }: DrumProps)
         <div
           key={index}
           className={cx(styles.row, styles[ROW_CLASS[index]!])}
+          aria-label={row === null || !rowLabel ? undefined : rowLabel(row)}
           onClick={row === null ? undefined : () => onRowClick(row)}
         >
           <span className={index === 2 ? 'text-holo' : undefined}>{row}</span>

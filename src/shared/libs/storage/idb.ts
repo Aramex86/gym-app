@@ -84,7 +84,7 @@ export function createIndexedDbDriver(options: IndexedDbOptions, factory?: IDBFa
       return row === undefined ? undefined : row.value;
     },
     async put(store, key, value) {
-      await withStore(store, 'readwrite', (objectStore) => objectStore.put({ key, value }, key));
+      await withStore(store, 'readwrite', (objectStore) => objectStore.put({ key, value }));
     },
     async remove(store, key) {
       await withStore(store, 'readwrite', (objectStore) => objectStore.delete(key));
@@ -105,7 +105,7 @@ export function createIndexedDbDriver(options: IndexedDbOptions, factory?: IDBFa
         transaction.onerror = () => reject(new StorageError('write-failed', 'replaceAll was aborted, nothing is written', transaction.error));
         transaction.onabort = () => reject(new StorageError('write-failed', 'replaceAll was aborted, nothing is written', transaction.error));
         for (const store of clear) transaction.objectStore(store).clear();
-        for (const entry of puts) transaction.objectStore(entry.store).put({ key: entry.key, value: entry.value }, entry.key);
+        for (const entry of puts) transaction.objectStore(entry.store).put({ key: entry.key, value: entry.value });
       });
     },
     async close() {

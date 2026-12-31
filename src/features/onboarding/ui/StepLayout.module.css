@@ -1,0 +1,28 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--space-5);
+  gap: var(--space-4);
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+.art { position: relative; height: 240px; }
+.hint { margin: 0; color: var(--text-muted); }
+.body { display: flex; flex-direction: column; gap: var(--space-2); }
+/* WHY: plan "Дальше pinned" + design-system Layout - margin-top: auto handles short content,
+   sticky keeps the button on screen when the content is longer than the phone. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding-bottom: var(--space-5);
+  margin-bottom: calc(-1 * var(--space-5));
+}
+.error { margin: 0; color: var(--warn); }
+.next { width: 100%; }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { OnboardingGate } from '@features/onboarding';
 import { cx } from '@shared/libs/cx';
 import { Icon, type IconName } from '@shared/ui/atoms/Icon';
 import { BottomMenu, type BottomMenuItem } from '@shared/ui/molecules/BottomMenu';
@@ -34,15 +35,17 @@ export interface MainScreenProps {
 
 export function MainScreen({ title, action, children }: MainScreenProps) {
   return (
-    <div className={styles.screen}>
-      <div className={styles.top}>
-        <Link to={action.to} className={styles.action} aria-label={action.label}>
-          <Icon name={action.icon} />
-        </Link>
+    <OnboardingGate>
+      <div className={styles.screen}>
+        <div className={styles.top}>
+          <Link to={action.to} className={styles.action} aria-label={action.label}>
+            <Icon name={action.icon} />
+          </Link>
+        </div>
+        <h1 className={cx('text-title', styles.title)}>{title}</h1>
+        <main className={styles.content}>{children}</main>
+        <BottomMenu label="Разделы" items={MAIN_MENU} />
       </div>
-      <h1 className={cx('text-title', styles.title)}>{title}</h1>
-      <main className={styles.content}>{children}</main>
-      <BottomMenu label="Разделы" items={MAIN_MENU} />
-    </div>
+    </OnboardingGate>
   );
 }

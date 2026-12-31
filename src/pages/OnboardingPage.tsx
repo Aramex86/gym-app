@@ -1,9 +1,12 @@
-/* pages/OnboardingPage — the Onboarding screen. Empty until task 05. No bottom menu here. */
+import { OnboardingFlow } from '@features/onboarding';
+
+/* pages/OnboardingPage — the Onboarding screen. Thin: the flow lives in features/onboarding.
+   No bottom menu here. */
 
 export function OnboardingPage() {
   return (
     <main>
-      <h1 className="text-title">Онбординг</h1>
+      <OnboardingFlow />
     </main>
   );
 }

@@ -56,8 +56,18 @@ describe('createIndexedDbDriver', () => {
      invisible to the in-memory driver, which commits synchronously. */
   const makeFakeDatabaseAfterOpen = () => {
     const putRequest = { onsuccess: null as unknown, onerror: null as unknown };
+    const putCalls: unknown[] = [];
     const transaction = {
-      objectStore: () => ({ put: () => putRequest }),
+      // WHY: review P1 - real IndexedDB throws DataError when a store with an
+      // in-line keyPath gets a second (key) argument to put().
+      objectStore: () => ({
+        put: (...args: unknown[]) => {
+          if (args.length > 1) throw new Error('DataError: key passed to a store with an in-line keyPath');
+          putCalls.push(args[0]);
+          return putRequest;
+        },
+        clear: () => putRequest,
+      }),
       oncomplete: null as unknown,
       onabort: null as unknown,
       onerror: null as unknown,
@@ -85,8 +95,29 @@ describe('createIndexedDbDriver', () => {
       // Let the driver create its transaction and install the request handlers.
       return new Promise((resolve) => setTimeout(resolve, 0));
     };
-    return { driver, transaction, putRequest, fire, settleOpen };
+    return { driver, transaction, putRequest, putCalls, fire, settleOpen };
   };
+
+  it('puts the {key, value} row without a second key argument', async () => {
+    const { driver, transaction, putCalls, fire, settleOpen } = makeFakeDatabaseAfterOpen();
+    const pending = driver.put('profile', 'current', { schemaVersion: 1 });
+    await settleOpen();
+    fire(transaction.oncomplete);
+    await pending;
+    expect(putCalls).toEqual([{ key: 'current', value: { schemaVersion: 1 } }]);
+  });
+
+  it('replaceAll puts rows without a second key argument', async () => {
+    const { driver, transaction, putCalls, fire, settleOpen } = makeFakeDatabaseAfterOpen();
+    const pending = driver.replaceAll({
+      clear: ['profile'],
+      puts: [{ store: 'profile', key: 'current', value: { schemaVersion: 1 } }],
+    });
+    await settleOpen();
+    fire(transaction.oncomplete);
+    await pending;
+    expect(putCalls).toEqual([{ key: 'current', value: { schemaVersion: 1 } }]);
+  });
 
   it('rejects with write-failed when the transaction aborts after the request succeeded', async () => {
     const { driver, transaction, putRequest, fire, settleOpen } = makeFakeDatabaseAfterOpen();
