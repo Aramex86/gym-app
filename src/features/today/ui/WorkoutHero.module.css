@@ -10,6 +10,6 @@
   background: var(--surface);
 }
 .plate { position: absolute; right: -92px; top: -74px; }
-.title { position: relative; max-width: 5.2em; }
-.details { position: relative; margin-top: var(--space-2); color: var(--text-soft); }
-.start { position: relative; margin-top: 18px; }
+.title { position: relative; max-width: 6.4em; overflow-wrap: break-word; }
+.details { position: relative; margin-top: var(--space-2); color: var(--text-muted); }
+.start { position: relative; margin-top: var(--space-4); width: 100%; }

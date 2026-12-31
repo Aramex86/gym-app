@@ -7,7 +7,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  WORKOUT_SCHEMA_VERSION,
   getWorkingWeightKg,
+  listWorkouts,
+  workoutRecord,
   isModelDecisionAllowed,
   recommendNextExercise,
   type Decision,
@@ -54,5 +57,11 @@ describe('workout public API barrel', () => {
   it('WeightRule accepts both rule numbers and the introductory branch', () => {
     const rule: WeightRule = 'first-two-weeks';
     expect(rule).toBe('first-two-weeks');
+  });
+
+  it('exports the stored workout read api and backup entry', () => {
+    expect(typeof listWorkouts).toBe('function');
+    expect(workoutRecord.store).toBe('workout');
+    expect(WORKOUT_SCHEMA_VERSION).toBe(1);
   });
 });

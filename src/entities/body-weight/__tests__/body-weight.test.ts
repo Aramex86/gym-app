@@ -7,7 +7,7 @@ import { createBackup } from '@entities/backup/api';
 import { BODY_WEIGHT_SCHEMA_VERSION } from '../types';
 import { listBodyWeights, localDateKey, saveBodyWeight } from '../api';
 
-const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan];
+const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan, STORES.workout];
 const makeStorage = (): Storage => createStorage(createMemoryDriver(ALL), ALL);
 const record = (date: string, weightKg: number) => ({ schemaVersion: BODY_WEIGHT_SCHEMA_VERSION, date, weightKg });
 

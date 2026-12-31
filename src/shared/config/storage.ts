@@ -7,18 +7,20 @@ import { createIndexedDbDriver, createStorage, type Storage } from '@shared/libs
 /** Database on the phone. A new store means: add its name to STORES and
     raise DB_VERSION by 1 — a forgotten bump surfaces as
     StorageError('unknown-store') on the first write, never as silent loss.
-    bodyWeight arrived in task 05 (version 2), plan in task 07 (version 3).
+    bodyWeight arrived in task 05 (version 2), plan in task 07 (version 3),
+    workout in task 08 (version 4).
     Stores that later tasks add:
-    exercise (03), workout (09), review (13), food (15) — each
+    exercise (03), review (13), food (15) — each
     with a DB_VERSION bump. */
 export const DB_NAME = 'gym-app';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export const STORES = {
   profile: 'profile',
   settings: 'settings',
   bodyWeight: 'bodyWeight',
   plan: 'plan',
+  workout: 'workout',
 } as const;
 
 export type AppStore = (typeof STORES)[keyof typeof STORES];
@@ -27,6 +29,7 @@ export const RECORD_STORES: readonly AppStore[] = [
   STORES.settings,
   STORES.bodyWeight,
   STORES.plan,
+  STORES.workout,
 ];
 
 let storage: Storage | null = null;
