@@ -24,6 +24,13 @@ describe('features/workout', () => {
     expect(html(<SetRow number={1} weight={42.5} reps={8} rating={4} />)).toMatch(/42,5 кг × 8.*Тяжело/s);
   });
 
+  it('a set with own weight reads "Свой вес × reps"', () => {
+    const markup = html(<SetRow number={1} weight={null} reps={8} rating={2} />);
+    expect(markup).toContain('Свой вес');
+    expect(markup.replace(/<!-- -->/g, '')).toContain('Свой вес × 8');
+    expect(markup).toContain('Легко');
+  });
+
   it('a coming set cannot be edited', () => {
     expect(html(<SetRow number={2} weight={45} reps={8} onEdit={() => undefined} />)).not.toContain('<button');
   });
