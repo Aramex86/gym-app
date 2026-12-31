@@ -1,0 +1,14 @@
+.body { display: flex; flex-direction: column; gap: var(--space-5); }
+.details {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: calc(var(--control-height) * 2 + var(--space-2));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.details::placeholder { color: var(--text-faint); }

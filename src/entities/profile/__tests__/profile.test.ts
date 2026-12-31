@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage, Storage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
-import { PROFILE_SCHEMA_VERSION, type Profile } from '../types';
+import { PROFILE_SCHEMA_VERSION, doctorBlocks, type Profile } from '../types';
 import { PROFILE_KEY, deleteProfile, readProfile, saveProfile } from '../api';
 
 const profile = (): Profile => ({
@@ -24,6 +24,7 @@ const profile = (): Profile => ({
     diabetes: false, kidney: false, stomach: false,
   },
   doctorConfirmed: true,
+  healthDetails: '',
 });
 
 const makeStorage = (): Storage => createStorage(createMemoryDriver([STORES.profile, STORES.settings]), [STORES.profile, STORES.settings]);
@@ -48,20 +49,40 @@ describe('profile api', () => {
     expect(await readProfile(storage)).toBeNull();
   });
 
-  it('a version-0 record is read as version 1 with doctorConfirmed false, and reading does not write back', async () => {
+  it('a version-0 record is read as the current version with doctorConfirmed false, and reading does not write back', async () => {
     const storage = makeStorage();
     await storage.put(STORES.profile, PROFILE_KEY, { schemaVersion: 0, goal: 'mass' });
     const read = await readProfile(storage);
-    expect(read).toEqual({ ...(await storage.get(STORES.profile, PROFILE_KEY)) as object, schemaVersion: 1, doctorConfirmed: false });
+    expect(read).toEqual({
+      ...((await storage.get(STORES.profile, PROFILE_KEY)) as object),
+      schemaVersion: PROFILE_SCHEMA_VERSION,
+      doctorConfirmed: false,
+      healthDetails: '',
+    });
     expect(read?.doctorConfirmed).toBe(false);
-    expect(read?.schemaVersion).toBe(1);
+    expect(read?.schemaVersion).toBe(PROFILE_SCHEMA_VERSION);
     // the stored row is still version 0 — read does not write
     expect(await storage.get(STORES.profile, PROFILE_KEY)).toMatchObject({ schemaVersion: 0 });
   });
 
-  it('a version-2 record is refused with too-new', async () => {
+  it('a version-1 record reads with healthDetails empty and keeps its confirmation', async () => {
     const storage = makeStorage();
-    await storage.put(STORES.profile, PROFILE_KEY, { schemaVersion: 2, goal: 'mass' });
+    await storage.put(STORES.profile, PROFILE_KEY, { schemaVersion: 1, goal: 'mass', doctorConfirmed: true });
+    const read = await readProfile(storage);
+    expect(read).toMatchObject({ schemaVersion: PROFILE_SCHEMA_VERSION, healthDetails: '', doctorConfirmed: true });
+  });
+
+  it('doctorBlocks is true only for a doctor flag that is not confirmed', () => {
+    expect(doctorBlocks({ bloodPressure: true }, false)).toBe(true);
+    expect(doctorBlocks({ bloodPressure: true }, true)).toBe(false);
+    expect(doctorBlocks({}, false)).toBe(false);
+    expect(doctorBlocks(undefined, false)).toBe(false);
+    expect(doctorBlocks({ diabetes: true } as never, false)).toBe(false);
+  });
+
+  it('a record newer than this build is refused with too-new', async () => {
+    const storage = makeStorage();
+    await storage.put(STORES.profile, PROFILE_KEY, { schemaVersion: PROFILE_SCHEMA_VERSION + 1, goal: 'mass' });
     let error: unknown;
     try {
       await readProfile(storage);

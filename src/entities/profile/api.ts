@@ -7,14 +7,19 @@ import type { RecordBackup, Storage } from '@shared/libs/storage';
 import { migrateRecord, MigrationError } from '@shared/libs/storage';
 import { STORES, getStorage } from '@shared/config/storage';
 import { bodyWeightEntry, localDateKey } from '@entities/body-weight';
+import { EQUIPMENT, SORE_AREAS, type Equipment, type SoreArea } from '@entities/exercise';
 import {
+  DOCTOR_FLAGS,
   EXPERIENCES,
   GOALS,
   PROFILE_SCHEMA_VERSION,
+  SESSION_MINUTES,
+  type DoctorFlag,
   type Experience,
   type Goal,
   type OnboardingDraft,
   type Profile,
+  type WeekDay,
 } from './types';
 import { PROFILE_MIGRATIONS } from './migrations';
 
@@ -72,7 +77,14 @@ export const PROFILE_DRAFT_KEY = 'draft';
 export const ONBOARDING_STEPS = 6;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const finiteOrNull = (value: unknown): number | null =>
+const WEEK_ORDER: readonly WeekDay[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DRAFT_EQUIPMENT: readonly Equipment[] = EQUIPMENT.filter((item) => item !== 'body-weight');
+/** Same limit as HEALTH_DETAILS_MAX in the onboarding config; an entity may not import a feature. */
+const DETAILS_MAX = 500;
+/** Members of `allowed` found in `raw`, once each, in the order of `allowed`. Not an array -> []. */
+const pickFrom = <T extends string>(raw: unknown, allowed: readonly T[]): T[] =>
+  Array.isArray(raw) ? allowed.filter((item) => raw.includes(item)) : [];
+const finiteOrNull =(value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 
 /** The stored onboarding draft, or null when there is none. A field that is not
@@ -93,6 +105,13 @@ export async function readOnboardingDraft(storage: Storage = getStorage()): Prom
     breakMonths: finiteOrNull(raw.breakMonths),
     experience: (EXPERIENCES as readonly unknown[]).includes(raw.experience) ? (raw.experience as Experience) : null,
     weightDate: typeof raw.weightDate === 'string' && DATE_PATTERN.test(raw.weightDate) ? raw.weightDate : null,
+    days: pickFrom(raw.days, WEEK_ORDER),
+    minutes: (SESSION_MINUTES as readonly unknown[]).includes(raw.minutes) ? (raw.minutes as number) : null,
+    equipment: pickFrom(raw.equipment, DRAFT_EQUIPMENT),
+    soreAreas: pickFrom<SoreArea>(raw.soreAreas, SORE_AREAS),
+    doctorFlags: pickFrom<DoctorFlag>(raw.doctorFlags, DOCTOR_FLAGS),
+    doctorConfirmed: raw.doctorConfirmed === true,
+    healthDetails: typeof raw.healthDetails === 'string' ? raw.healthDetails.slice(0, DETAILS_MAX) : '',
   };
 }
 

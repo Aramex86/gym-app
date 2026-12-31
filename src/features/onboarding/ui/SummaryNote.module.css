@@ -1,0 +1,4 @@
+.note { display: flex; align-items: flex-start; gap: var(--space-3); margin: 0; color: var(--text-soft); }
+.mint { color: var(--mint); }
+.sky { color: var(--sky); }
+.text { color: var(--text-soft); }

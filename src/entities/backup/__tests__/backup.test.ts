@@ -6,11 +6,11 @@ import { createStorage, type Storage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
 import { BACKUP_FORMAT_VERSION, type BackupFile } from '../types';
 import { createBackup, backupToJson, restoreBackup } from '../api';
-import { readProfile, saveProfile, type Profile } from '@entities/profile';
+import { PROFILE_SCHEMA_VERSION, readProfile, saveProfile, type Profile } from '@entities/profile';
 import { readSettings, saveAccessCode, saveSettings } from '@entities/settings';
 
 const profile = (): Profile => ({
-  schemaVersion: 1,
+  schemaVersion: PROFILE_SCHEMA_VERSION,
   goal: 'mass',
   heightCm: 180,
   weightKg: 80,
@@ -26,6 +26,7 @@ const profile = (): Profile => ({
     diabetes: false, kidney: false, stomach: false,
   },
   doctorConfirmed: true,
+  healthDetails: '',
 });
 
 const makeHarness = () => {
@@ -122,7 +123,7 @@ describe('backup api', () => {
     ]);
     await restoreBackup(file, storage);
     const restored = await readProfile(storage);
-    expect(restored?.schemaVersion).toBe(1);
+    expect(restored?.schemaVersion).toBe(PROFILE_SCHEMA_VERSION);
     expect(restored?.doctorConfirmed).toBe(false);
     expect(restored?.goal).toBe('cut');
   });
@@ -132,7 +133,7 @@ describe('backup api', () => {
     await saveProfile(profile(), storage);
     const before = dump();
     const file = buildFile([
-      { store: STORES.profile, entries: [{ key: 'current', value: { schemaVersion: 2, goal: 'cut' } }] },
+      { store: STORES.profile, entries: [{ key: 'current', value: { schemaVersion: PROFILE_SCHEMA_VERSION + 1, goal: 'cut' } }] },
     ]);
     await expect(restoreBackup(file, storage)).rejects.toMatchObject({ name: 'RestoreError', code: 'too-new-record' });
     expect(dump()).toEqual(before);
