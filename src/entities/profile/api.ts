@@ -3,7 +3,7 @@
    no fetch, no UI, no alert here. This entity becomes the first consumer of
    the backup registry (src/entities/backup). */
 
-import type { RecordBackup, Storage } from '@shared/libs/storage';
+import type { RecordBackup, Storage, StoredEntry } from '@shared/libs/storage';
 import { migrateRecord, MigrationError } from '@shared/libs/storage';
 import { STORES, getStorage } from '@shared/config/storage';
 import { bodyWeightEntry, localDateKey } from '@entities/body-weight';
@@ -62,6 +62,16 @@ export async function saveProfile(profile: Profile, storage: Storage = getStorag
     throw new RangeError(`saveProfile expects schemaVersion ${PROFILE_SCHEMA_VERSION}, got ${profile.schemaVersion}`);
   }
   await storage.put(STORES.profile, PROFILE_KEY, profile);
+}
+
+/** A ready store entry for `storage.replaceAll`, so the plan entity can write
+    the profile in its own transaction. Throws RangeError on a wrong
+    schemaVersion (same rule as saveProfile). */
+export function profileEntry(profile: Profile): StoredEntry & { store: string } {
+  if (profile.schemaVersion !== PROFILE_SCHEMA_VERSION) {
+    throw new RangeError(`profileEntry expects schemaVersion ${PROFILE_SCHEMA_VERSION}, got ${profile.schemaVersion}`);
+  }
+  return { store: STORES.profile, key: PROFILE_KEY, value: profile };
 }
 
 /** Removes the profile record. */

@@ -12,6 +12,19 @@ describe('shared/ui/molecules', () => {
     expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 
+  it('SegmentedControl renders an option ariaLabel only when given', () => {
+    const markup = html(
+      <SegmentedControl
+        label="Недели"
+        options={[{ value: 1, label: 'Нед. 1', ariaLabel: 'Неделя 1' }, { value: 2, label: 'Нед. 2' }]}
+        value={1}
+        onChange={() => undefined}
+      />,
+    );
+    expect(markup).toContain('aria-label="Неделя 1"');
+    expect(markup.match(/<button[^>]*aria-label=/g)).toHaveLength(1);
+  });
+
   it('BottomMenu marks the current screen only', () => {
     const markup = html(
       <MemoryRouter initialEntries={['/plan']}>

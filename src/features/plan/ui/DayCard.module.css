@@ -1,0 +1,48 @@
+.card {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-control);
+  color: var(--text);
+}
+.open .badge {
+  background: var(--holo);
+  color: var(--on-accent);
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  overflow-wrap: anywhere;
+}
+.count {
+  color: var(--text-muted);
+}
+.list {
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}

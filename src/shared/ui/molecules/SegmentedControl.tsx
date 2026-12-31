@@ -5,6 +5,8 @@ import styles from './SegmentedControl.module.css';
 export interface SegmentOption<T extends string | number> {
   value: T;
   label: string;
+  /** Spoken name of the option when the short label is not enough ("Нед. 1" -> "Неделя 1"). */
+  ariaLabel?: string;
 }
 
 export interface SegmentedControlProps<T extends string | number> {
@@ -23,6 +25,7 @@ export function SegmentedControl<T extends string | number>({ label, options, va
           key={option.value}
           type="button"
           className={styles.segment}
+          aria-label={option.ariaLabel}
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >

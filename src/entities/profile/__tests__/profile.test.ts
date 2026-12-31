@@ -5,7 +5,7 @@ import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage, Storage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
 import { PROFILE_SCHEMA_VERSION, doctorBlocks, type Profile } from '../types';
-import { PROFILE_KEY, deleteProfile, readProfile, saveProfile } from '../api';
+import { PROFILE_KEY, deleteProfile, profileEntry, readProfile, saveProfile } from '../api';
 
 const profile = (): Profile => ({
   schemaVersion: PROFILE_SCHEMA_VERSION,
@@ -97,5 +97,14 @@ describe('profile api', () => {
     const storage = makeStorage();
     await expect(saveProfile({ ...profile(), schemaVersion: 0 }, storage)).rejects.toThrow(RangeError);
     expect(await storage.list(STORES.profile)).toEqual([]);
+  });
+
+  it('profileEntry gives the profile store entry', () => {
+    const value = profile();
+    expect(profileEntry(value)).toEqual({ store: 'profile', key: 'current', value });
+  });
+
+  it('profileEntry refuses a wrong schemaVersion', () => {
+    expect(() => profileEntry({ ...profile(), schemaVersion: 1 })).toThrow(RangeError);
   });
 });

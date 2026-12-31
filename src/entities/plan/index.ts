@@ -1,0 +1,18 @@
+/* entities/plan — the public import surface of the plan slice (FSAA entities
+   layer): types, the generator, the schedule helper, the health basis and
+   the stored versions. Templates stay internal. */
+
+export type {
+  HealthBasis,
+  PlanContent,
+  PlanDay,
+  PlanExercise,
+  PlanWeek,
+  PlanWeekNumber,
+  StoredPlan,
+} from './types';
+export { PLAN_SCHEMA_VERSION, PLAN_WEEKS } from './types';
+export { generatePlan, type PlanInput } from './generate';
+export { currentWeek } from './schedule';
+export { healthBasis, sameHealth } from './basis';
+export { planRecord, readCurrentPlan, saveProfileWithPlan } from './api';

@@ -16,13 +16,24 @@ import {
   gateView,
   nextStep,
   prevStep,
+  requestedStep,
   stepAfter,
   toggleDoctor,
 } from '../model/flow';
 import { loadDraft, loadProfileStatus } from '../model/load';
+import { healthBasis, saveProfileWithPlan, type HealthBasis } from '@entities/plan';
 
-const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight];
+const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan];
 const makeStorage = (): Storage => createStorage(createMemoryDriver(ALL), ALL);
+/** Saves a profile together with a plan version built on `basis`. */
+const withPlan = async (storage: Storage, profile: Partial<Profile>, basis: HealthBasis = healthBasis(EMPTY_DRAFT)) => {
+  await saveProfileWithPlan(
+    { schemaVersion: PROFILE_SCHEMA_VERSION, ...profile } as Profile,
+    { status: 'not-enough' },
+    basis,
+    storage,
+  );
+};
 const STEP_3 = {
   ...EMPTY_DRAFT,
   step: 3,
@@ -58,6 +69,14 @@ describe('flow rules', () => {
     expect(gateView('none')).toBe('redirect');
     expect(gateView('error')).toBe('error');
     expect(gateView('done')).toBe('show');
+    expect(gateView('stale')).toBe('summary');
+  });
+
+  it('reads the step a link asks for', () => {
+    expect(requestedStep('?step=4')).toBe(4);
+    expect(requestedStep('?step=6')).toBe(6);
+    expect(requestedStep('?step=5')).toBeNull();
+    expect(requestedStep('')).toBeNull();
   });
 });
 
@@ -84,8 +103,12 @@ describe('loaders', () => {
     expect(await loadProfileStatus(empty)).toBe('none');
 
     const done = makeStorage();
-    await saveProfile({ schemaVersion: PROFILE_SCHEMA_VERSION } as Profile, done);
+    await withPlan(done, {});
     expect(await loadProfileStatus(done)).toBe('done');
+
+    const noPlan = makeStorage();
+    await saveProfile({ schemaVersion: PROFILE_SCHEMA_VERSION } as Profile, noPlan);
+    expect(await loadProfileStatus(noPlan)).toBe('stale');
 
     const broken = makeStorage();
     await broken.put(STORES.profile, PROFILE_KEY, { schemaVersion: PROFILE_SCHEMA_VERSION + 1 });
@@ -101,21 +124,35 @@ describe('loaders', () => {
     expect(await loadProfileStatus(blocked)).toBe('none');
 
     const confirmed = makeStorage();
-    await saveProfile(
-      { schemaVersion: PROFILE_SCHEMA_VERSION, medical: { bloodPressure: true }, doctorConfirmed: true } as unknown as Profile,
+    await withPlan(
       confirmed,
+      { medical: { bloodPressure: true }, doctorConfirmed: true } as unknown as Partial<Profile>,
+      { soreAreas: [], doctorFlags: ['bloodPressure'], doctorConfirmed: true, healthDetails: '' },
     );
     expect(await loadProfileStatus(confirmed)).toBe('done');
   });
 
   it('closes /plan when a finished profile is followed by a draft with an unconfirmed doctor flag', async () => {
     const storage = makeStorage();
-    await saveProfile({ schemaVersion: PROFILE_SCHEMA_VERSION, medical: {}, doctorConfirmed: false } as unknown as Profile, storage);
+    await withPlan(storage, { medical: {}, doctorConfirmed: false } as unknown as Partial<Profile>);
     expect(await loadProfileStatus(storage)).toBe('done');
     await saveOnboardingDraft({ ...EMPTY_DRAFT, step: 5, doctorFlags: ['bloodPressure'], doctorConfirmed: false }, storage);
     expect(await loadProfileStatus(storage)).toBe('none');
-    await saveOnboardingDraft({ ...EMPTY_DRAFT, step: 5, doctorFlags: ['bloodPressure'], doctorConfirmed: true }, storage);
+    // WHY: plan 07 owner rule 2026-12-31 - health changed and not pressed again: stale, not done.
+    const confirmedDraft = { ...EMPTY_DRAFT, step: 5, doctorFlags: ['bloodPressure' as const], doctorConfirmed: true };
+    await saveOnboardingDraft(confirmedDraft, storage);
+    expect(await loadProfileStatus(storage)).toBe('stale');
+    await withPlan(storage, { medical: {}, doctorConfirmed: false } as unknown as Partial<Profile>, healthBasis(confirmedDraft));
     expect(await loadProfileStatus(storage)).toBe('done');
+  });
+
+  it('is stale with one more sore area than the plan basis, done in another order', async () => {
+    const storage = makeStorage();
+    await withPlan(storage, {}, { soreAreas: ['knees', 'back'], doctorFlags: [], doctorConfirmed: false, healthDetails: '' });
+    await saveOnboardingDraft({ ...EMPTY_DRAFT, soreAreas: ['back', 'knees'] }, storage);
+    expect(await loadProfileStatus(storage)).toBe('done');
+    await saveOnboardingDraft({ ...EMPTY_DRAFT, soreAreas: ['back', 'knees', 'neck'] }, storage);
+    expect(await loadProfileStatus(storage)).toBe('stale');
   });
 });
 

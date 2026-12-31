@@ -9,6 +9,8 @@ import { ConfirmCard } from '@shared/ui/molecules/ConfirmCard';
 import { ListGroup, ListRow } from '@shared/ui/molecules/ListRow';
 import { SegmentedControl } from '@shared/ui/molecules/SegmentedControl';
 import { BODY_MEASURES, BREAK_MONTHS, ChoiceCard, DayPicker, Drum, Ruler, StepHeader, type WeekDay } from '@features/onboarding';
+import type { PlanDay, PlanExercise, StoredPlan } from '@entities/plan';
+import { PlanBoard } from '@features/plan';
 import { WorkoutHero } from '@features/today';
 import { ActiveSet, DEFAULT_RATING, REST_SECONDS, RestTimer, SetRow } from '@features/workout';
 import { ChangeRow, StatGrid, StatTile } from '@features/workout-review';
@@ -21,6 +23,36 @@ import styles from './DesignSystemPage.module.css';
 
 const HERE = '/design-system';
 const noop = () => undefined;
+
+const sampleRow = (exerciseId: string, name: string, weightKg: number | null): PlanExercise => ({
+  exerciseId,
+  name,
+  weightKg,
+  sets: 4,
+  reps: weightKg === null ? 10 : 8,
+  repRange: weightKg === null ? { min: 10, max: 12 } : { min: 8, max: 12 },
+});
+const SAMPLE_DAYS: PlanDay[] = [
+  {
+    weekDay: 'mon',
+    title: 'Грудь и спина',
+    exercises: [
+      sampleRow('bent-over-row', 'Тяга штанги в наклоне', 30),
+      sampleRow('bench-press', 'Жим штанги лёжа', 37.5),
+      sampleRow('push-up', 'Отжимания', null),
+    ],
+  },
+  { weekDay: 'thu', title: 'Ноги и пресс', exercises: [sampleRow('squat', 'Приседания со штангой', 40)] },
+];
+const SAMPLE_PLAN: StoredPlan & { status: 'ready' } = {
+  schemaVersion: 1,
+  version: 1,
+  createdOn: '2026-12-30',
+  basis: { soreAreas: [], doctorFlags: [], doctorConfirmed: false, healthDetails: '' },
+  status: 'ready',
+  startDate: '2027-01-01',
+  weeks: ([1, 2, 3, 4] as const).map((week) => ({ week, intro: week <= 2, days: SAMPLE_DAYS })),
+};
 
 function Sample({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -194,6 +226,11 @@ export function DesignSystemPage() {
           points={[8, 9.5, 11.2, 11.6].map((value, i) => ({ label: String(i + 1), value }))}
         />
         <ProgressChart title="Вес тела" unit="кг" pointName="Неделя" points={[]} />
+      </Sample>
+
+      <h2 className="text-heading">features/plan</h2>
+      <Sample name="План">
+        <PlanBoard plan={SAMPLE_PLAN} current={3} />
       </Sample>
 
       <h2 className="text-heading">features/nutrition</h2>
