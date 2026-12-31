@@ -42,4 +42,26 @@ describe('features/workout', () => {
     expect(markup).toContain('102,5');
     expect(markup).toContain('Нормально');
   });
+
+  it('ActiveSet with own weight has no weight field, reps stay', () => {
+    const markup = html(
+      <ActiveSet value={{ weight: null, reps: 8, rating: 3 }} weightStep={2.5} onChange={() => undefined} onDone={() => undefined} />,
+    );
+    expect(markup).not.toContain('Меньше вес');
+    expect(markup).toContain('Меньше повторов');
+  });
+
+  it('ActiveSet submitLabel replaces the default button text', () => {
+    const markup = html(
+      <ActiveSet
+        value={{ weight: 45, reps: 8, rating: 3 }}
+        weightStep={2.5}
+        onChange={() => undefined}
+        onDone={() => undefined}
+        submitLabel="Сохранить"
+      />,
+    );
+    expect(markup).toContain('Сохранить');
+    expect(markup).not.toContain('Подход готов');
+  });
 });
