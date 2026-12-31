@@ -14,6 +14,8 @@ export default defineConfig({
     locale: 'ru-RU',
     timezoneId: 'UTC',
     hasTouch: true,
+    // A phone: the scroll bar lies over the page and takes no width.
+    isMobile: true,
     trace: 'retain-on-failure',
   },
   webServer: {

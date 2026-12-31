@@ -5,9 +5,11 @@ import { readCurrentPlan } from '@entities/plan';
 import { listWorkouts, saveWorkout, type StoredWorkout } from '@entities/workout';
 import type { Storage } from '@shared/libs/storage';
 import { REST_EXTRA_SECONDS } from '../config/rest';
+import { createSerial } from './serial';
 import {
   clearRest,
   correctSet,
+  exerciseState,
   extendRest,
   finishSet,
   moveTo,
@@ -79,8 +81,13 @@ export async function applyWrite<T>(
  */
 export function useWorkoutSession(storage?: Storage): [SessionState, SessionActions] {
   const [state, setState] = useState<SessionState>({ kind: 'loading' });
+  // WHY: the ref is the newest state; a queued action must not wait for the next render to see it.
   const ref = useRef<SessionState>(state);
-  ref.current = state;
+  const [serial] = useState(createSerial);
+  const commit = useCallback((next: SessionState) => {
+    ref.current = next;
+    setState(next);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -107,32 +114,34 @@ export function useWorkoutSession(storage?: Storage): [SessionState, SessionActi
       } catch {
         next = { kind: 'error' };
       }
-      if (alive) setState(next);
+      if (alive) commit(next);
     })();
     return () => {
       alive = false;
     };
-  }, [storage]);
+  }, [storage, commit]);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setState((s) => (s.kind === 'ready' ? { ...s, now: Date.now() } : s));
+      const cur = ref.current;
+      if (cur.kind === 'ready') commit({ ...cur, now: Date.now() });
     }, CLOCK_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [commit]);
 
   useWakeLock(state.kind === 'ready');
 
   const run = useCallback(
-    async (
+    (
       change: (w: StoredWorkout, nowMs: number) => StoredWorkout,
       always: boolean,
       keepOnFail = false,
-    ): Promise<boolean> => {
+    ): Promise<boolean> => serial(async () => {
       const cur = ref.current;
       if (cur.kind !== 'ready') return false;
       const nowMs = Date.now();
       const next = change(cur.workout, nowMs);
+      if (next === cur.workout) return true;
       const r = await applyWrite(
         cur.workout,
         next,
@@ -140,28 +149,37 @@ export function useWorkoutSession(storage?: Storage): [SessionState, SessionActi
         (w) => saveWorkout(w, storage),
         keepOnFail,
       );
-      setState((s) =>
-        s.kind === 'ready'
-          ? {
-              ...s,
-              workout: r.workout,
-              saved: s.saved || r.written,
-              saveError: r.saveError,
-              now: nowMs,
-            }
-          : s,
-      );
+      commit({
+        ...cur,
+        workout: r.workout,
+        saved: cur.saved || r.written,
+        saveError: r.saveError,
+        now: nowMs,
+      });
       return r.ok;
-    },
-    [storage],
+    }),
+    [storage, serial, commit],
   );
 
+  /** Finished sets of an exercise at the moment of the tap. */
+  const doneCount = (w: StoredWorkout, index: number) => exerciseState(w, index).done.length;
+
   const actions: SessionActions = {
-    done: (index, draft) => run((w, t) => finishSet(w, index, draft, t), true),
+    done: (index, draft) => {
+      const cur = ref.current;
+      if (cur.kind !== 'ready') return Promise.resolve(false);
+      const seen = doneCount(cur.workout, index);
+      // WHY: a double tap waits in the queue; the set it meant is already saved then.
+      return run((w, t) => (doneCount(w, index) === seen ? finishSet(w, index, draft, t) : w), true);
+    },
     correct: (setIndex, draft) => run((w) => correctSet(w, setIndex, draft), false),
     pain: (index) => run((w) => togglePain(w, index), true),
     extend: async () => void (await run((w) => extendRest(w, REST_EXTRA_SECONDS), false)),
-    endRest: async () => void (await run((w) => clearRest(w), false, true)),
+    endRest: async () => {
+      const cur = ref.current;
+      const endsAt = cur.kind === 'ready' ? (cur.workout.rest?.endsAt ?? null) : null;
+      await run((w) => clearRest(w, endsAt), false, true);
+    },
     go: async (index) => void (await run((w) => moveTo(w, index), false)),
   };
   return [state, actions];

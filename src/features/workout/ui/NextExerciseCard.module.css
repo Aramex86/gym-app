@@ -2,7 +2,8 @@
 .text { flex: 1; min-width: 0; }
 .caption,
 .name { display: block; }
-.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A long name wraps: nothing may be cut off (task contract). */
+.name { overflow-wrap: anywhere; }
 .icon { flex: none; display: inline-flex; }
 .dark { background: var(--surface); }
 .dark .caption { color: var(--text-muted); }

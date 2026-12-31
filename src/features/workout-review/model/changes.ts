@@ -86,7 +86,8 @@ function buildRow(
       doneW !== null && e.weightKg !== null
         ? Math.min(e.weightKg, Math.max(step, Math.min(e.weightKg, doneW)))
         : keepW;
-    const nextR = Math.min(e.reps, doneReps);
+    // WHY: owner decision (2026-12-31) - a set with 0 reps must not plan 0 reps.
+    const nextR = Math.max(1, Math.min(e.reps, doneReps));
     if (nextW === e.weightKg && nextR === e.reps) {
       return { ...base, text: REVIEW_COPY.pain, kind: null, next: null };
     }
@@ -96,7 +97,8 @@ function buildRow(
   const r = recommendNextExercise({
     setWeightsKg: setWeights,
     weightStepKg: weighted ? step : null,
-    reps: doneReps,
+    // WHY: owner decision (2026-12-31) - missed reps never lower the planned reps.
+    reps: Math.max(e.reps, doneReps),
     repRange: e.repRange,
     averageRating: mean(sets.map((s) => s.rating)),
     missedReps: sets.some((s) => s.reps < e.reps),

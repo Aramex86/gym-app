@@ -1,6 +1,7 @@
 export { NumberField } from './ui/NumberField';
 export { RatingBar } from './ui/RatingBar';
 export { ActiveSet } from './ui/ActiveSet';
+export type { ActiveSetValue } from './ui/ActiveSet';
 export { SetRow } from './ui/SetRow';
 export { RestTimer } from './ui/RestTimer';
 export { WorkoutView } from './ui/WorkoutView';

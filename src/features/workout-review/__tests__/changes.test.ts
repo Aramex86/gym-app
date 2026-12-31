@@ -61,6 +61,22 @@ describe('buildRows', () => {
     expect(row).toMatchObject({ text: 'Без изменений', kind: null, next: null });
   });
 
+  it('missed reps keep the planned reps', () => {
+    const [row] = buildRows(workout({ sets: sets(3, 45, 6, 3) }), []);
+    expect(row).toMatchObject({ kind: null, next: null, text: 'Без изменений' });
+  });
+
+  it('more reps than planned count as the working reps', () => {
+    const [row] = buildRows(workout({ sets: sets(3, 45, 9, 3) }), []);
+    expect(row.next).toEqual({ weightKg: 45, reps: 10 });
+  });
+
+  it('pain with 0 reps never plans fewer than 1 rep', () => {
+    const w = workout({ exercises: [exercise({ pain: true })], sets: sets(1, 45, 0, 5) });
+    const [row] = buildRows(w, []);
+    expect(row.next).toEqual({ weightKg: 45, reps: 1 });
+  });
+
   it('missed reps after a hard workout lowers the weight by 10 %', () => {
     const previous = workout({
       id: 'w1', date: '2026-12-29', state: 'finished',

@@ -5,6 +5,8 @@
 .controls { display: flex; align-items: center; justify-content: space-between; }
 .step {
   width: var(--control-height);
+  /* On a 360 px phone the button may shrink, but never below the touch target. */
+  min-width: var(--tap-min);
   height: var(--tap-min);
   padding: 0;
   border: 0;

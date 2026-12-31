@@ -8,6 +8,7 @@ import {
   extendRest,
   finishSet,
   correctSet,
+  clearRest,
   isStarted,
   nextTarget,
   pickWorkout,
@@ -176,6 +177,14 @@ describe('extendRest', () => {
   it('adds 30 000 ms and 30 s', () => {
     const w = workout({ rest: { endsAt: 100000, totalSeconds: 90 } });
     expect(extendRest(w, 30).rest).toEqual({ endsAt: 130000, totalSeconds: 120 });
+  });
+});
+
+describe('clearRest', () => {
+  it('drops the rest it was started for and keeps a newer one', () => {
+    const w = workout({ rest: { endsAt: 100000, totalSeconds: 90 } });
+    expect(clearRest(w, 100000).rest).toBeNull();
+    expect(clearRest(w, 50000)).toBe(w);
   });
 });
 

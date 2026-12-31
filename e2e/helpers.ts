@@ -104,7 +104,7 @@ export async function logWorkout(page: Page): Promise<{ names: string[]; lastSet
 
 /**
  * Collects layout problems of the current screen: horizontal scroll, buttons/links under 44x44,
- * h1 or buttons outside the viewport. Returns readable lines; an empty list means a clean screen.
+ * h1 or buttons outside the viewport, content wider than its box (cut off or sticking out). Returns readable lines; an empty list means a clean screen.
  */
 export async function layoutProblems(page: Page): Promise<string[]> {
   const problems: string[] = []
@@ -117,6 +117,13 @@ export async function layoutProblems(page: Page): Promise<string[]> {
   if (scroll.scrollWidth > scroll.innerWidth) {
     problems.push(`horizontal scroll: ${scroll.scrollWidth} > ${scroll.innerWidth}`)
   }
+
+  const tooWide = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main *')]
+      .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+      .map((el) => `"${el.innerText.trim().slice(0, 30)}" needs ${el.scrollWidth}px, has ${el.clientWidth}px`),
+  )
+  problems.push(...tooWide)
 
   const inside = (box: { x: number; width: number }) => box.x >= 0 && box.x + box.width <= viewport.width
   const h1 = await page.locator('h1').first().boundingBox()

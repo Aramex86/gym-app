@@ -41,6 +41,7 @@ test('onboarding to accepted review changes the plan', async ({ context, page })
   await toTrainingDay(context, page)
   await page.getByRole('button', { name: 'Начать тренировку' }).click()
   await expect(page).toHaveURL(/\/workout$/)
+  await expect(page.getByRole('button', { name: 'Подход готов' })).toBeVisible()
 
   const painName = (await page.locator('h1').innerText()).trim()
   await logExercise(page, { pain: 'afterFirst' })

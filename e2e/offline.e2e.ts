@@ -35,9 +35,12 @@ test('continues at the same set with the right rest time', async ({ context, pag
   await onboard(page)
   await toTrainingDay(context, page)
   await page.getByRole('button', { name: 'Начать тренировку' }).click()
+  const ready = page.getByRole('button', { name: 'Подход готов' })
+  // Wait for the workout screen: until then the title is still the one of Today.
+  await expect(ready).toBeVisible()
   const name = (await page.locator('h1').innerText()).trim()
 
-  await page.getByRole('button', { name: 'Подход готов' }).click()
+  await ready.click()
   // The clock keeps flowing, so the first second may already be gone.
   await expect(page.getByRole('timer')).toContainText(/1:(30|29)/)
 

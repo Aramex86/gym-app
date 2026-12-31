@@ -63,9 +63,12 @@ function ReadyView({ state, actions }: { state: Ready; actions: SessionActions }
     setDraftKey(key);
     setDraft(ex.prefill);
   }
+  // Taking "Болит" back opens the sets again: the question is over.
+  if (confirm && !ex.closed) setConfirm(false);
   if (editIndex !== index) {
     setEditIndex(index);
     setEditing(null);
+    setConfirm(false);
   }
 
   const minutes = elapsedMinutes(w, new Date(state.now));
@@ -81,7 +84,7 @@ function ReadyView({ state, actions }: { state: Ready; actions: SessionActions }
   };
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <WorkoutTopBar
         title={w.planDay.title}
         minutes={minutes === null ? null : WORKOUT_COPY.minutes(minutes)}
@@ -157,7 +160,7 @@ function ReadyView({ state, actions }: { state: Ready; actions: SessionActions }
 
       <div className={styles.bottom}>
         {state.saveError && <p role="alert">{WORKOUT_COPY.saveError}</p>}
-        {confirm && (
+        {confirm && ex.closed && (
           <FinishConfirm onFinish={() => navigate(REVIEW_LINK)} onContinue={() => setConfirm(false)} />
         )}
         {ex.closed && !rest && !confirm && (
@@ -182,7 +185,7 @@ function ReadyView({ state, actions }: { state: Ready; actions: SessionActions }
           )
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

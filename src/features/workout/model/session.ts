@@ -220,9 +220,9 @@ export function extendRest(w: StoredWorkout, seconds: number): StoredWorkout {
   };
 }
 
-/** Drops the rest. */
-export function clearRest(w: StoredWorkout): StoredWorkout {
-  return { ...w, rest: null };
+/** Drops the rest that ends at `endsAt`. A newer rest stays: an old timer must not end it. */
+export function clearRest(w: StoredWorkout, endsAt: number | null): StoredWorkout {
+  return w.rest && w.rest.endsAt === endsAt ? { ...w, rest: null } : w;
 }
 
 /** Makes the exercise at `index` current. The rest timer stays. */

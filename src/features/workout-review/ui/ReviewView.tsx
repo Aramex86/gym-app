@@ -49,7 +49,7 @@ function ReadyView({
   const hasChanges = state.rows.some((r) => r.kind !== null);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <h1 className={`text-title ${styles.title}`}>{REVIEW_COPY.title}</h1>
       {state.lastOfPlan ? (
         <p className={`text-body ${styles.note}`}>{REVIEW_COPY.lastOfPlan}</p>
@@ -82,7 +82,7 @@ function ReadyView({
           {REVIEW_COPY.accept}
         </Button>
       </div>
-    </main>
+    </div>
   );
 }
 
