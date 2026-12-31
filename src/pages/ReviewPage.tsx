@@ -1,9 +1,10 @@
-/* pages/ReviewPage — the workout review screen. Empty until task 13. No bottom menu here. */
+/* pages/ReviewPage — the workout review screen: composes ReviewView from features/workout-review. No bottom menu here. */
+import { ReviewView } from '@features/workout-review';
 
 export function ReviewPage() {
   return (
     <main>
-      <h1 className="text-title">Разбор тренировки</h1>
+      <ReviewView />
     </main>
   );
 }

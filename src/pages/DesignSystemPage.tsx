@@ -12,7 +12,18 @@ import { BODY_MEASURES, BREAK_MONTHS, ChoiceCard, DayPicker, Drum, Ruler, StepHe
 import type { PlanDay, PlanExercise, StoredPlan } from '@entities/plan';
 import { PlanBoard } from '@features/plan';
 import { WorkoutHero } from '@features/today';
-import { ActiveSet, DEFAULT_RATING, REST_SECONDS, RestTimer, SetRow } from '@features/workout';
+import {
+  ActiveSet,
+  DEFAULT_RATING,
+  ExerciseProgress,
+  FinishConfirm,
+  NextExerciseCard,
+  REST_SECONDS,
+  RestTimer,
+  SetRow,
+  WorkoutTopBar,
+  type ActiveSetValue,
+} from '@features/workout';
 import { ChangeRow, StatGrid, StatTile } from '@features/workout-review';
 import { ProgressChart } from '@features/progress';
 import { DishCard } from '@features/nutrition';
@@ -72,7 +83,7 @@ export function DesignSystemPage() {
   const [days, setDays] = useState<WeekDay[]>(['mon', 'wed', 'fri']);
   const [height, setHeight] = useState(180);
   const [months, setMonths] = useState(6);
-  const [set, setSet] = useState({ weight: 42.5, reps: 8, rating: DEFAULT_RATING });
+  const [set, setSet] = useState<ActiveSetValue>({ weight: 42.5, reps: 8, rating: DEFAULT_RATING });
   const [rest, setRest] = useState(() => ({ endsAt: Date.now() + REST_SECONDS * 1000, total: REST_SECONDS }));
   const [accepted, setAccepted] = useState([true, true, false]);
 
@@ -183,6 +194,30 @@ export function DesignSystemPage() {
       <Sample name="SetRow">
         <SetRow number={1} weight={45} reps={8} rating={2} onEdit={noop} />
         <SetRow number={2} weight={45} reps={8} />
+        <SetRow number={3} weight={null} reps={10} />
+      </Sample>
+      <Sample name="WorkoutTopBar">
+        <WorkoutTopBar title="Грудь и спина" minutes={null} pain={false} onBack={noop} onPain={noop} />
+      </Sample>
+      <Sample name="ExerciseProgress">
+        <ExerciseProgress
+          label="Упражнение 3 из 6"
+          segments={[
+            { state: 'done', share: 1 },
+            { state: 'done', share: 1 },
+            { state: 'current', share: 0.5 },
+            { state: 'todo', share: 0 },
+            { state: 'todo', share: 0 },
+            { state: 'todo', share: 0 },
+          ]}
+        />
+      </Sample>
+      <Sample name="NextExerciseCard">
+        <NextExerciseCard name="Жим штанги лёжа" main={false} onOpen={noop} />
+        <NextExerciseCard name="Жим штанги лёжа" main onOpen={noop} />
+      </Sample>
+      <Sample name="FinishConfirm">
+        <FinishConfirm onFinish={noop} onContinue={noop} />
       </Sample>
       <Sample name="ActiveSet: NumberField, RatingBar">
         <ActiveSet value={set} weightStep={2.5} onChange={setSet} onDone={noop} />

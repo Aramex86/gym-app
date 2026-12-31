@@ -27,13 +27,20 @@ const TITLES: [path: string, title: string][] = [
   ['/progress', 'Прогресс'],
   ['/food', 'Питание'],
   ['/profile', 'Профиль'],
-  ['/workout', 'Тренировка'],
-  ['/review', 'Разбор тренировки'],
+  // WHY: plan step 17 - /workout and /review are not listed: both screens read the phone first and render
+  // nothing in a static render, and their title is now the exercise name / "Новые веса".
 ];
 
 describe('src/pages routes', () => {
   it('opens every address with its Russian title', () => {
     for (const [path, title] of TITLES) expect(render(path), path).toContain(`>${title}</h1>`);
+  });
+
+  it('opens /workout and /review without the fallback', () => {
+    for (const path of ['/workout', '/review']) {
+      expect(render(path), path).toContain('<main');
+      expect(render(path), path).not.toContain('Такой страницы нет');
+    }
   });
 
   it('opens /onboarding on OnboardingFlow', () => {

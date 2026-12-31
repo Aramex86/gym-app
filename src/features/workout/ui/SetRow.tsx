@@ -1,5 +1,6 @@
 import { cx } from '@shared/libs/cx';
 import { formatDecimal } from '@shared/libs/format';
+import { WORKOUT_COPY } from '../config/copy';
 import { ratingWord, type Rating } from '../config/ratingScale';
 import scale from './rating.module.css';
 import styles from './SetRow.module.css';
@@ -9,7 +10,8 @@ import styles from './SetRow.module.css';
 
 export interface SetRowProps {
   number: number;
-  weight: number;
+  /** Load in kg; `null` = own body weight. */
+  weight: number | null;
   reps: number;
   rating?: Rating;
   onEdit?: () => void;
@@ -21,7 +23,7 @@ export function SetRow({ number, weight, reps, rating, onEdit }: SetRowProps) {
     <>
       <span className={styles.number}>{number}</span>
       <span className={styles.load}>
-        {formatDecimal(weight)} кг × {reps}
+        {weight === null ? WORKOUT_COPY.ownWeight : `${formatDecimal(weight)} кг`} × {reps}
       </span>
       {rating !== undefined && <span className={styles.word}>{ratingWord(rating)}</span>}
     </>

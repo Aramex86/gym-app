@@ -1,7 +1,7 @@
 /* tests for entities/plan/schedule — next training day and current week.
    2026-12-30 is a Wednesday. */
 import { describe, expect, it } from 'vitest';
-import { currentWeek, nextTrainingDate, usedDays } from '../schedule';
+import { currentWeek, nextTrainingDate, planDayDate, usedDays } from '../schedule';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
@@ -30,5 +30,15 @@ describe('schedule', () => {
 
   it('currentWeek throws on a bad key', () => {
     expect(() => currentWeek('bad', day(2026, 12, 30))).toThrow(RangeError);
+  });
+
+  it('planDayDate finds the week day inside the plan week', () => {
+    expect(planDayDate('2027-01-05', 1, 'tue')).toBe('2027-01-05');
+    expect(planDayDate('2027-01-05', 1, 'mon')).toBe('2027-01-11');
+    expect(planDayDate('2027-01-05', 2, 'tue')).toBe('2027-01-12');
+  });
+
+  it('planDayDate throws on a bad key', () => {
+    expect(() => planDayDate('bad', 1, 'mon')).toThrow(RangeError);
   });
 });

@@ -67,7 +67,7 @@ describe('loadToday', () => {
 
   it('error on a workout record from a newer schema', async () => {
     const storage = await withPlan();
-    await storage.put(STORES.workout, 'a', { schemaVersion: 2, id: 'a', date: '2027-01-04' });
+    await storage.put(STORES.workout, 'a', { schemaVersion: 3, id: 'a', date: '2027-01-04' });
     expect((await loadToday(storage, MONDAY)).kind).toBe('error');
   });
 });

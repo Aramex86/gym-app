@@ -4,7 +4,7 @@ import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage, MigrationError } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
 import { PROFILE_SCHEMA_VERSION, readProfile, type Profile } from '@entities/profile';
-import { readCurrentPlan, saveProfileWithPlan } from '../api';
+import { readCurrentPlan, savePlanVersion, saveProfileWithPlan } from '../api';
 import type { HealthBasis, PlanContent } from '../types';
 
 const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan];
@@ -89,5 +89,25 @@ describe('plan api', () => {
 
   it('an empty store reads as null', async () => {
     expect(await readCurrentPlan(harness().storage)).toBeNull();
+  });
+
+  it('savePlanVersion writes version 2 and the extra entry together', async () => {
+    const { storage } = harness();
+    await saveProfileWithPlan(profile(), ready, basis, storage, NOW);
+    const extra = [{ store: STORES.settings, key: 'x', value: { a: 1 } }];
+    const stored = await savePlanVersion(ready, basis, extra, storage, NOW);
+    expect(stored.version).toBe(2);
+    expect(await storage.list(STORES.plan)).toHaveLength(2);
+    expect(await storage.get(STORES.settings, 'x')).toEqual({ a: 1 });
+  });
+
+  it('a failed savePlanVersion rejects and keeps only version 1', async () => {
+    const { driver, storage } = harness();
+    await saveProfileWithPlan(profile(), ready, basis, storage, NOW);
+    const failing = createStorage({ ...driver, replaceAll: () => Promise.reject(new Error('boom')) }, ALL);
+    const extra = [{ store: STORES.settings, key: 'x', value: { a: 1 } }];
+    await expect(savePlanVersion(ready, basis, extra, failing, NOW)).rejects.toThrow();
+    expect(await storage.list(STORES.plan)).toHaveLength(1);
+    expect(await storage.get(STORES.settings, 'x')).toBeUndefined();
   });
 });

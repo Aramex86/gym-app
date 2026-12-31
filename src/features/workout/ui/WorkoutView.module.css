@@ -1,0 +1,54 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* The .screen column of app/globals.css already gives the outer padding. The bottom slot brings its
+     own bottom space, so the page takes back the one of .screen. */
+  min-height: calc(100dvh - var(--space-4));
+  margin-bottom: calc(-1 * (var(--space-4) + env(safe-area-inset-bottom)));
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page > * {
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.why {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-3);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  background: var(--bg);
+}
