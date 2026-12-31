@@ -1,9 +1,10 @@
-/* pages/WorkoutPage — the Workout screen. Empty until task 09. No bottom menu here. */
+/* pages/WorkoutPage — the Workout screen: composes WorkoutView from features/workout. No bottom menu here. */
+import { WorkoutView } from '@features/workout';
 
 export function WorkoutPage() {
   return (
     <main>
-      <h1 className="text-title">Тренировка</h1>
+      <WorkoutView />
     </main>
   );
 }

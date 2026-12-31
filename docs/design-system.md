@@ -89,8 +89,8 @@ Placement follows the three FSAA rules: a component is in `shared/ui` only when 
 | `features/onboarding` | StepHeader, ChoiceCard, DayPicker, Ruler, Drum | onboarding only |
 | `features/plan` | DayCard, ExerciseRow | Plan only |
 | `features/today` | WorkoutHero, WeekStrip, WeekDayCell, TodayView | Today only |
-| `features/workout` | ActiveSet, NumberField, RatingBar, SetRow, RestTimer | workout only |
-| `features/workout-review` | StatTile, ChangeRow | report and review only |
+| `features/workout` | ActiveSet, NumberField, RatingBar, SetRow, RestTimer, WorkoutTopBar, ExerciseProgress, NextExerciseCard, FinishConfirm, WorkoutView | workout only |
+| `features/workout-review` | StatTile, ChangeRow, ReviewView | report and review only |
 | `features/progress` | ProgressChart | Progress only |
 | `features/nutrition` | DishCard | Food only |
 
