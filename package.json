@@ -10,7 +10,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p sw/tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "icons": "node scripts/make-icons.mjs"
