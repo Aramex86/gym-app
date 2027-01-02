@@ -35,7 +35,9 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const route = routeRequest(event.request, self.location.origin)
   if (route === 'pass') return
-  const options = { cacheName: cacheName(VERSION) }
+  // WHY: a server may send `Vary: Origin`; the page asks for its script and styles with `crossorigin`,
+  // so without ignoreVary the stored files do not match and the app is blank offline.
+  const options = { cacheName: cacheName(VERSION), ignoreVary: true }
   const target = route === 'shell' ? SHELL_URL : event.request
   event.respondWith(caches.match(target, options).then((hit) => hit ?? fetch(event.request)))
 })
