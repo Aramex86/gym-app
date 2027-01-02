@@ -1,3 +1,4 @@
+/** Layer: api tests. Covers api/_lib/http.ts (guardRequest). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorAnswerSchema, MAX_BODY_BYTES } from '../../src/shared/config/model-gateway.js';
 import { parse, s } from '../../src/shared/libs/schema/index.js';

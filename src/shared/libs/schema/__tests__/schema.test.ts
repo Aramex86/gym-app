@@ -53,7 +53,7 @@ describe('schema', () => {
   it('object is strict', () => {
     const sc = s.object({ a: s.string() });
     expect(parse(sc, { a: 'x' }).ok).toBe(true);
-    expect(issue(parse(sc, { a: 'x', b: 1 }))).toEqual({ path: '$.b', expected: 'no key' });
+    expect(issue(parse(sc, { a: 'x', b: 1 }))).toEqual({ path: '$', expected: 'no key' });
     expect(parse(sc, null).ok).toBe(false);
     expect(parse(sc, []).ok).toBe(false);
   });

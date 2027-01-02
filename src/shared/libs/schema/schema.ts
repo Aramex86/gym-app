@@ -91,7 +91,7 @@ export const s = {
     return make((v, path) => (v === undefined ? pass(undefined) : inner.parse(v, path)));
   },
 
-  /** Strict: unknown keys are an issue (`expected: 'no key'`). */
+  /** Strict: unknown keys are an issue (`expected: 'no key'`) at the object's own path, never the key name. */
   object<Shape extends Record<string, Schema<unknown>>>(
     shape: Shape,
   ): Schema<{ [K in keyof Shape]: Infer<Shape[K]> }> {
@@ -99,7 +99,7 @@ export const s = {
       if (typeof v !== 'object' || v === null || Array.isArray(v)) return fail(path, 'object');
       const input = v as Record<string, unknown>;
       for (const key of Object.keys(input)) {
-        if (!Object.hasOwn(shape, key)) return fail(`${path}.${key}`, 'no key');
+        if (!Object.hasOwn(shape, key)) return fail(path, 'no key'); // WHY: review P1 - a key name is user/model text and must not reach logs
       }
       const out: Record<string, unknown> = {};
       for (const key of Object.keys(shape)) {

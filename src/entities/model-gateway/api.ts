@@ -44,6 +44,8 @@ export async function postModelRoute<T>(
   accessCode: string,
   fetchImpl: typeof fetch = (...a) => fetch(...a),
 ): Promise<ModelResult<T>> {
+  // WHY: review P1 - header values must be byte strings; fetch would throw a TypeError that reads as 'network'
+  if (/[^\x00-\xFF]/.test(accessCode)) return fail('wrong_code');
   let response: Response;
   try {
     response = await fetchImpl(path, {

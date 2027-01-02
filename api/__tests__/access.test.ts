@@ -1,3 +1,4 @@
+/** Layer: api tests. Covers api/_lib/access.ts (codesMatch). */
 import { describe, expect, it } from 'vitest';
 import { codesMatch } from '../_lib/access.js';
 import { TEST_CODE, WRONG_CODE_SAME_LENGTH } from './fixtures.js';

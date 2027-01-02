@@ -106,6 +106,21 @@ describe('handleModelRoute', () => {
     expect(await res.json()).toEqual({ error: 'server' });
   });
 
+  it('keeps key names of JSON bodies and answers out of logs', async () => {
+    vi.stubEnv('LLM_API_KEY', TEST_KEY);
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => {}),
+    );
+    const badAnswer = JSON.stringify({ sum: 1, [ANSWER_TEXT_MARK]: 0 });
+    const provider = createFakeProvider([badAnswer, badAnswer]);
+    await run(req(), { provider });
+    await run(req({ body: JSON.stringify({ [USER_TEXT_MARK]: 1 }) }), { provider });
+    const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+    expect(logged).not.toBe('[]');
+    expect(logged).not.toContain(ANSWER_TEXT_MARK);
+    expect(logged).not.toContain(USER_TEXT_MARK);
+  });
+
   it('keeps secrets and texts out of logs and responses', async () => {
     vi.stubEnv('LLM_API_KEY', TEST_KEY);
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>

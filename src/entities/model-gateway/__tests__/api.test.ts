@@ -15,6 +15,13 @@ describe('model-gateway client', () => {
     expect(await kind(asFetch(vi.fn().mockRejectedValue(new TypeError('x'))))).toBe('network');
   });
 
+  it('answers wrong_code for a code above U+00FF without calling fetch', async () => {
+    const f = vi.fn();
+    const r = await checkAccessCode('parolăЖ', asFetch(f));
+    expect(r).toEqual({ ok: false, kind: 'wrong_code' });
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it('maps abort to timeout', async () => {
     const e = new DOMException('aborted', 'AbortError');
     expect(await kind(asFetch(vi.fn().mockRejectedValue(e)))).toBe('timeout');

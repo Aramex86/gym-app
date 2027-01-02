@@ -1,3 +1,4 @@
+/** Layer: api tests. Covers api/_lib/log.ts (logEvent). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logEvent } from '../_lib/log.js';
 import type { LogEvent } from '../_lib/log.js';

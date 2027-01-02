@@ -1,3 +1,4 @@
+/** Layer: api tests. Covers api/_lib/env.ts (readServerEnv). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readServerEnv } from '../_lib/env.js';
 import { TEST_CODE, TEST_KEY } from './fixtures.js';
