@@ -1,6 +1,6 @@
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BottomMenu } from '../BottomMenu';
 import { SegmentedControl } from '../SegmentedControl';
 
@@ -39,5 +39,62 @@ describe('shared/ui/molecules', () => {
     );
     expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
     expect(markup).toMatch(/aria-current="page"[^>]*href="\/plan"/);
+  });
+
+  it('CodeDialog keeps submit disabled when the input is empty', async () => {
+    const { CodeDialog } = await import('../CodeDialog');
+    const markup = html(
+      <CodeDialog title="Код" text="Код доступа" submitLabel="Подтвердить" cancelLabel="Отмена" onSubmit={() => undefined} onCancel={() => undefined} />,
+    );
+
+    expect(markup).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
+  });
+
+  it('CodeDialog submit passes the typed value', async () => {
+    const onSubmit = vi.fn();
+    const preventDefault = vi.fn();
+    vi.resetModules();
+    vi.doMock('react', async () => {
+      const actual = await vi.importActual<typeof import('react')>('react');
+      return { ...actual, useId: () => 'code-id', useState: () => [' code-42 ', vi.fn()] };
+    });
+
+    const { CodeDialog } = await import('../CodeDialog');
+    const element = CodeDialog({
+      title: 'Код',
+      text: 'Код доступа',
+      submitLabel: 'Подтвердить',
+      cancelLabel: 'Отмена',
+      onSubmit,
+      onCancel: () => undefined,
+    });
+
+    const children = element.props.children as unknown[];
+    const form = children[1] as { props: { onSubmit: (event: { preventDefault: () => void }) => void } };
+    form.props.onSubmit({ preventDefault });
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith(' code-42 ');
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    vi.doUnmock('react');
+    vi.resetModules();
+  });
+
+  it('CodeDialog shows the error line', async () => {
+    const { CodeDialog } = await import('../CodeDialog');
+    const markup = html(
+      <CodeDialog
+        title="Код"
+        text="Код доступа"
+        error="Код не подошёл"
+        submitLabel="Подтвердить"
+        cancelLabel="Отмена"
+        onSubmit={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
+
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain('Код не подошёл');
   });
 });
