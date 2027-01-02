@@ -12,7 +12,7 @@ export type {
   StoredPlan,
 } from './types';
 export { PLAN_SCHEMA_VERSION, PLAN_WEEKS } from './types';
-export { generatePlan, type PlanInput } from './generate';
+export { allowedExercises, generatePlan, type PlanInput } from './generate';
 export { currentWeek, planDayDate } from './schedule';
 export { healthBasis, sameHealth } from './basis';
 export { planRecord, readCurrentPlan, savePlanVersion, saveProfileWithPlan } from './api';
