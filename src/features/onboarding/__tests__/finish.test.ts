@@ -5,7 +5,7 @@ import { createStorage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
 import { EMPTY_DRAFT, readProfile, type OnboardingDraft } from '@entities/profile';
 import { readCurrentPlan } from '@entities/plan';
-import { finishOnboarding } from '../model/finish';
+import { finishOnboarding, modelPlanSource } from '../model/finish';
 
 const ALL = [STORES.profile, STORES.settings, STORES.bodyWeight, STORES.plan];
 const harness = () => {
@@ -92,6 +92,43 @@ describe('finishOnboarding', () => {
       expect(await finishOnboarding(DRAFT, storage, NOW, spy)).toBe('saved');
       await Promise.resolve();
       expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('modelPlanSource', () => {
+    const NOW = new Date(2026, 11, 30);
+
+    it('with a stored plan, decline keeps the existing plan unchanged', async () => {
+      const { storage } = harness();
+      await finishOnboarding(DRAFT, storage, NOW);
+      const before = await readCurrentPlan(storage);
+      const source = await modelPlanSource(DRAFT, storage, NOW);
+      expect(source?.hasCurrentPlan).toBe(true);
+      if (source === null) throw new Error('source is null');
+      const fallback = vi.fn(source.fallback ?? (async () => false));
+      if (!source.hasCurrentPlan) await fallback();
+      expect(fallback).not.toHaveBeenCalled();
+      expect(await readCurrentPlan(storage)).toEqual(before);
+    });
+
+    it('without a stored plan, decline takes template and saves profile + plan', async () => {
+      const { storage } = harness();
+      const source = await modelPlanSource(DRAFT, storage, NOW);
+      expect(source?.hasCurrentPlan).toBe(false);
+      if (source === null) throw new Error('source is null');
+      const fallback = vi.fn(source.fallback ?? (async () => false));
+      if (!source.hasCurrentPlan) await fallback();
+      expect(fallback).toHaveBeenCalledTimes(1);
+      expect(await readProfile(storage)).toMatchObject({ goal: 'comeback', days: ['tue', 'thu'] });
+      expect(await readCurrentPlan(storage)).toMatchObject({ version: 1, status: 'ready' });
+    });
+
+    it('returns null when doctor flag is unconfirmed and sends nothing', async () => {
+      const { storage } = harness();
+      const blocked: OnboardingDraft = { ...DRAFT, doctorFlags: ['bloodPressure'] };
+      expect(await modelPlanSource(blocked, storage, NOW)).toBeNull();
+      expect(await readProfile(storage)).toBeNull();
+      expect(await readCurrentPlan(storage)).toBeNull();
     });
   });
 });

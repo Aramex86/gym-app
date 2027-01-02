@@ -1,7 +1,7 @@
 /* features/onboarding/model/finish — "Составить план": turns the draft into the saved profile
    and a generated plan version. Storage is injected so a node test can drive it with a memory driver. */
 import type { OnboardingDraft } from '@entities/profile';
-import { generatePlan, healthBasis, saveProfileWithPlan } from '@entities/plan';
+import { generatePlan, healthBasis, readCurrentPlan, saveProfileWithPlan, type ModelPlanSource } from '@entities/plan';
 import { requestPersistentStorage, type Storage } from '@shared/libs/storage';
 import { buildProfile } from './flow';
 
@@ -9,6 +9,27 @@ import { buildProfile } from './flow';
     'blocked' = an answer is missing or a doctor flag is unconfirmed (nothing written);
     'failed' = the write threw. */
 export type FinishResult = 'saved' | 'blocked' | 'failed';
+
+/** Builds the source for model-plan flow from the current onboarding draft.
+    Returns null when the draft cannot become a profile yet (nothing is sent). */
+export async function modelPlanSource(
+  draft: OnboardingDraft,
+  storage?: Storage,
+  now: Date = new Date(),
+): Promise<ModelPlanSource | null> {
+  const profile = buildProfile(draft);
+  if (profile === null) return null;
+  const basis = healthBasis(draft);
+  return {
+    profile,
+    basis,
+    hasCurrentPlan: (await readCurrentPlan(storage)) !== null,
+    save: async (content) => {
+      await saveProfileWithPlan(profile, content, basis, storage, now);
+    },
+    fallback: async () => (await finishOnboarding(draft, storage, now)) === 'saved',
+  };
+}
 
 /** Saves the finished profile and a new plan version in one transaction. The draft record is kept.
     @param draft the answers; not for a draft that `buildProfile` refuses (returns 'blocked')

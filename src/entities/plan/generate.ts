@@ -34,6 +34,24 @@ function fillGroups(template: WorkoutTemplate): readonly MuscleGroup[] | null {
 
 const isCountKey = (minutes: number): minutes is 45 | 60 | 75 | 90 => minutes in EXERCISE_COUNT;
 
+/** Returns catalogue exercises allowed by equipment and sore areas.
+    Body-weight exercises are always allowed even when not listed in input equipment.
+    Do not use when you need workout-specific ordering or weekly de-duplication. */
+export function allowedExercises(
+  input: Pick<PlanInput, 'equipment' | 'soreAreas'>,
+  exercises: readonly Exercise[] = EXERCISES,
+): Exercise[] {
+  const equipment = new Set<Equipment>(['body-weight']);
+  for (const item of input.equipment) {
+    if ((EQUIPMENT as readonly string[]).includes(item)) equipment.add(item as Equipment);
+  }
+
+  return exercises.filter(
+    (exercise) =>
+      equipment.has(exercise.equipment) && !exercise.soreAreas.some((area) => input.soreAreas.includes(area)),
+  );
+}
+
 /** Builds the 4 weeks from the template for usedDays(days).length workouts.
     Returns 'not-enough' when any workout stays below the minimum; never a partial plan.
     Throws RangeError on an unknown goal or minutes, or no days (a caller bug).
@@ -49,16 +67,7 @@ export function generatePlan(input: PlanInput, today: Date, exercises: readonly 
   const count = EXERCISE_COUNT[input.minutes];
   const days = usedDays(input.days);
   const templates = PLAN_TEMPLATES[Math.min(days.length, 4) as 1 | 2 | 3 | 4];
-
-  // Body weight is always allowed (owner 2026-12-31).
-  const equipment = new Set<Equipment>(['body-weight']);
-  for (const item of input.equipment) {
-    if ((EQUIPMENT as readonly string[]).includes(item)) equipment.add(item as Equipment);
-  }
-  const allowed = exercises.filter(
-    (exercise) =>
-      equipment.has(exercise.equipment) && !exercise.soreAreas.some((area) => input.soreAreas.includes(area)),
-  );
+  const allowed = allowedExercises(input, exercises);
 
   const usedInWeek = new Set<string>();
   const planDays: PlanDay[] = [];

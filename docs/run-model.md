@@ -34,6 +34,56 @@ The provider is Ollama Cloud (`https://ollama.com/api/chat`). It is chosen in on
 
 `network` exists only in the app (no answer came back); the server never sends it.
 
+## Route `/api/plan`
+
+`POST /api/plan` uses the same guard rules and error mapping as above.
+
+### Request fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `goal` | string | 1..40 chars |
+| `heightCm` | number | user height |
+| `weightKg` | number | user weight |
+| `age` | number | user age |
+| `experience` | string | 1..40 chars |
+| `breakMonths` | number | training break length |
+| `days` | string[] | one or more of `mon..sun` |
+| `minutes` | number | target session length |
+| `equipment` | string[] | 0..10 items |
+| `soreAreas` | string[] | 0..10 items |
+| `healthDetails` | string | max 500 chars |
+| `allowedExerciseIds` | string[] | 1..400 ids; model must use only these ids |
+
+### Answer fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `explanation` | string | 1..300 chars |
+| `weeks` | array | exactly 4 items (`week` 1..4) |
+| `weeks[].days` | array | day list for selected `days` |
+| `weeks[].days[].weekDay` | string | `mon..sun` |
+| `weeks[].days[].exercises` | array | 1..12 items |
+| `weeks[].days[].exercises[].exerciseId` | string | must be from `allowedExerciseIds` |
+| `weeks[].days[].exercises[].sets` | number | integer 1..6 |
+| `weeks[].days[].exercises[].repMin` | number | integer 1..20 |
+| `weeks[].days[].exercises[].repMax` | number | integer 1..20 |
+| `weeks[].days[].exercises[].restSeconds` | number | integer 30..300 |
+
+### Error kinds
+
+| Error kind | Status |
+| --- | --- |
+| `wrong_code` | 401 |
+| `bad_request` | 400 |
+| `provider_limit` | 429 |
+| `server` | 500 |
+| `invalid_answer` | 502 |
+| `timeout` | 504 |
+
+When `LLM_MODE=fake`, `/api/plan` returns a schema-valid fake 4-week plan built from the request `allowedExerciseIds`.
+`restSeconds` and `explanation` are stored in the saved plan, but the workout screen does not read `restSeconds` yet.
+
 ## Local work
 
 `pnpm dev` runs no functions. To run the functions, use `vercel dev` with `LLM_MODE=fake`.

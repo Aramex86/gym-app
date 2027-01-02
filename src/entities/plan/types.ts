@@ -24,6 +24,8 @@ export interface PlanExercise {
   reps: number;
   /** Range of the goal, not of the catalogue. */
   repRange: RepRange;
+  /** Optional rest between sets in seconds. */
+  restSeconds?: number;
 }
 
 /** One training day of a week. */
@@ -51,7 +53,12 @@ export interface HealthBasis {
 /** What generatePlan returns: no version, no basis yet. */
 export type PlanContent =
   /** startDate is 'YYYY-MM-DD'; weeks.length === 4. */
-  | { status: 'ready'; startDate: string; weeks: PlanWeek[] }
+  | {
+      status: 'ready';
+      startDate: string;
+      weeks: PlanWeek[];
+      explanation?: string;
+    }
   | { status: 'not-enough' };
 
 /** One stored plan version. Key in the `plan` store = String(version).padStart(6, '0'). */

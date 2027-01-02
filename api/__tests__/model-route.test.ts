@@ -99,6 +99,19 @@ describe('handleModelRoute', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it('accepts fakeAnswer as a function in fake mode', async () => {
+    vi.stubEnv('LLM_MODE', 'fake');
+    vi.stubEnv('LLM_API_KEY', '');
+    vi.stubEnv('LLM_MODEL', '');
+    const res = await handleModelRoute(
+      req({ body: '{"n":3}' }),
+      { ...demo, fakeAnswer: (request) => ({ sum: request.n + 2 }) },
+      {},
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ sum: 5 });
+  });
+
   it('answers 500 server in live mode without a key', async () => {
     vi.stubEnv('LLM_API_KEY', '');
     const res = await run(req());

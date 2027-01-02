@@ -1,0 +1,76 @@
+/* shared/ui/molecules/CodeDialog — FSAA shared/ui/molecules layer styles:
+   token-based dialog layout for one protected input and two actions. */
+
+.dialog {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-control);
+  color: var(--text);
+  font: inherit;
+}
+
+.error {
+  margin: 0;
+  color: var(--pain);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cancel,
+.submit {
+  min-height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+}
+
+.cancel {
+  background: var(--surface-control);
+  color: var(--text);
+}
+
+.submit {
+  background: var(--action);
+  color: var(--on-accent);
+}
+
+.submit:disabled {
+  background: var(--surface-control);
+  color: var(--text-muted);
+}

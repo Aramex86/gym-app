@@ -1,4 +1,4 @@
-/* tests for SummaryStep — five cards, the finish button, the hidden model line. */
+/* tests for SummaryStep — five cards, the finish button and both summary notes. */
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_DRAFT, type OnboardingDraft } from '@entities/profile';
@@ -24,8 +24,8 @@ describe('SummaryStep', () => {
     expect(finishButton(render(true))).toContain('disabled');
   });
 
-  it('does not show the model line', () => {
-    expect(render(false)).not.toContain('Ответы уйдут в ИИ');
+  it('shows the model line', () => {
+    expect(render(false)).toContain('Ответы уйдут в ИИ');
   });
 
   it('shows the error line when given', () => {

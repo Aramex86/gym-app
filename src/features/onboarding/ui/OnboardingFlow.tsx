@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
+import type { ModelPlanSource } from '@entities/plan';
 import { ONBOARDING_COPY } from '../config/copy';
-import { finishOnboarding } from '../model/finish';
+import { finishOnboarding, modelPlanSource } from '../model/finish';
 import {
   bodyValues,
   breakValues,
@@ -26,12 +27,19 @@ import { SummaryStep } from './SummaryStep';
    step it names, saves every answer at once, and on the summary saves the finished profile. */
 
 /** The route content of /onboarding. Not for use inside another screen. */
-export function OnboardingFlow() {
+export interface OnboardingFlowProps {
+  /** Optional model-plan flow shown from summary instead of direct save. */
+  ModelPlan?: ComponentType<{ source: ModelPlanSource; onDone(): void; onCancel(): void }>;
+}
+
+/** The route content of /onboarding. Not for use inside another screen. */
+export function OnboardingFlow({ ModelPlan }: OnboardingFlowProps) {
   const { state, answer, go } = useOnboardingDraft();
   const [params, setParams] = useSearchParams();
   // In memory only: true after a summary card was tapped, until the summary is shown again.
   const [fromSummary, setFromSummary] = useState(false);
-  const [finishing, setFinishing] = useState<'idle' | 'saving' | 'failed' | 'saved'>('idle');
+  const [finishing, setFinishing] = useState<'idle' | 'asking' | 'saving' | 'failed' | 'saved'>('idle');
+  const [source, setSource] = useState<ModelPlanSource | null>(null);
 
   const shown =
     state.status === 'ready' ? (state.draft.step === 6 ? (firstBlockedStep(state.draft) ?? 6) : state.draft.step) : 0;
@@ -66,7 +74,17 @@ export function OnboardingFlow() {
   const next = (step: number) => stepAfter(step, fromSummary, draft);
 
   const finish = async () => {
-    if (finishing === 'saving') return;
+    if (finishing === 'saving' || finishing === 'asking') return;
+    if (ModelPlan !== undefined) {
+      setFinishing('asking');
+      const nextSource = await modelPlanSource(draft);
+      if (nextSource === null) {
+        setFinishing('failed');
+        return;
+      }
+      setSource(nextSource);
+      return;
+    }
     setFinishing('saving');
     const result = await finishOnboarding(draft);
     setFinishing(result === 'saved' ? 'saved' : result === 'failed' ? 'failed' : 'idle');
@@ -135,10 +153,22 @@ export function OnboardingFlow() {
         />
       );
     default:
+      if (ModelPlan !== undefined && finishing === 'asking' && source !== null) {
+        return (
+          <ModelPlan
+            source={source}
+            onDone={() => setFinishing('saved')}
+            onCancel={() => {
+              setSource(null);
+              setFinishing('idle');
+            }}
+          />
+        );
+      }
       return (
         <SummaryStep
           draft={draft}
-          saving={finishing === 'saving'}
+          saving={finishing === 'saving' || finishing === 'asking'}
           onOpenStep={(step) => {
             setFromSummary(true);
             void go(step);
