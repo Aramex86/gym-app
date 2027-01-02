@@ -27,12 +27,15 @@ export function findMarkers(dir, markers) {
   return { files, hits }
 }
 
+/** Shortest accepted marker: a shorter value could match unrelated bytes in dist/ and give false hits. */
+const MIN_MARKER_LENGTH = 12
+
 function main() {
   const names = ['LLM_API_KEY', 'APP_ACCESS_CODE']
   let bad = false
   for (const name of names) {
     const v = process.env[name]
-    if (!v || v.length < 12) {
+    if (!v || v.length < MIN_MARKER_LENGTH) {
       console.log(`bundle-secrets: ${name} is not set to a marker`)
       bad = true
     }
