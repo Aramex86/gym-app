@@ -37,6 +37,10 @@ export async function onboard(page: Page): Promise<void> {
   await expect(page.getByText('Что беречь?')).toBeVisible()
   await next.click()
   await page.getByRole('button', { name: 'Составить план' }).click()
+  // `vite preview` serves no /api, so the model request fails and the ready template is taken.
+  await page.getByLabel('Введи код, чтобы спросить модель.').fill('e2e-code')
+  await page.getByRole('button', { name: 'Продолжить' }).click()
+  await page.getByRole('button', { name: 'Взять шаблон' }).click()
   await expect(page).toHaveURL(/\/plan$/)
 }
 
