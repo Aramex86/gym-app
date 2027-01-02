@@ -1,6 +1,7 @@
 // Layer: service worker tests (sw/). Covers the pure routing and cache-cleanup rules in sw/policy.ts.
 import { describe, expect, it } from 'vitest'
-import { cacheName, routeRequest, staleCaches } from '../policy'
+import { SKIP_WAITING_MESSAGE, cacheName, routeRequest, staleCaches } from '../policy'
+import { SKIP_WAITING_MESSAGE as PAGE_SKIP_WAITING_MESSAGE } from '../../src/features/install/config/messages'
 
 const ORIGIN = 'http://localhost:4173'
 const req = (method: string, path: string, mode: string) => ({
@@ -38,5 +39,11 @@ describe('cache names', () => {
   })
   it('prefixes the version', () => {
     expect(cacheName('v1')).toBe('gym-app-v1')
+  })
+})
+
+describe('skip-waiting message', () => {
+  it('is the same in the page and the worker', () => {
+    expect(PAGE_SKIP_WAITING_MESSAGE).toBe(SKIP_WAITING_MESSAGE)
   })
 })
