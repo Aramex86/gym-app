@@ -88,13 +88,15 @@ export function createUpdateController(deps: UpdateDeps) {
       container.addEventListener('controllerchange', onControllerChange);
       // A worker is "new" only while a controller exists: the first install is not an update.
       if (container.controller && reg.waiting) setState('ready');
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
+      const watch = (worker: SwWorker | null) => {
         if (!worker) return;
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && container.controller) setState('ready');
         });
-      });
+      };
+      // WHY: review P1 - `updatefound` can fire before register() resolves; a worker already installing must be watched too.
+      watch(reg.installing);
+      reg.addEventListener('updatefound', () => watch(reg.installing));
       return 'registered';
     },
 

@@ -105,6 +105,17 @@ describe('createUpdateController', () => {
     expect(t.states).toEqual(['ready']);
   });
 
+  it('becomes ready when a worker already installing at start gets installed', async () => {
+    const t = setup({ controller: true });
+    const w = fakeWorker('installing');
+    t.reg.installing = w;
+    await t.ctrl.start();
+    expect(t.states).toEqual([]);
+    w.state = 'installed';
+    w.fire();
+    expect(t.states).toEqual(['ready']);
+  });
+
   it('applyUpdate posts SKIP_WAITING and reloads once after controllerchange', async () => {
     const t = setup({ controller: true, waiting: true });
     await t.ctrl.start();
