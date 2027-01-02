@@ -7,8 +7,7 @@ import { SummaryCard } from './SummaryCard';
 import { SummaryNote } from './SummaryNote';
 import styles from './SummaryStep.module.css';
 
-/* features/onboarding/ui — screen 6: the five answers as tappable cards, one note, "Составить план".
-   WHY: plan 06 - the noteModel line is not rendered until task 12. */
+/* features/onboarding/ui — screen 6: the five answers as tappable cards, notes and "Составить план". */
 
 export interface SummaryStepProps {
   draft: OnboardingDraft;
@@ -51,6 +50,9 @@ export function SummaryStep({ draft, saving, onOpenStep, onBack, onFinish, error
         <div className={styles.note}>
           <SummaryNote icon="progress" tone="mint">
             {ONBOARDING_COPY.noteLightWeeks}
+          </SummaryNote>
+          <SummaryNote icon="lock" tone="sky">
+            {ONBOARDING_COPY.noteModel}
           </SummaryNote>
         </div>
       </div>

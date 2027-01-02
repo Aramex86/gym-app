@@ -43,7 +43,6 @@ export const ONBOARDING_COPY = {
   protectDoctor: 'Врач разрешил нагрузку',
   protectNone: 'Ограничений нет',
   noteLightWeeks: 'Первые 2 недели вес лёгкий: подберём твой уровень.',
-  // Rendered only from task 12 (plan 06: the model line stays hidden until then).
   noteModel: 'Ответы уйдут в ИИ без твоего имени и только по кнопке ниже.',
   makePlan: 'Составить план',
 } as const;
