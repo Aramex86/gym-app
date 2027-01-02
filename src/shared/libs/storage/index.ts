@@ -8,5 +8,12 @@ export type { Storage } from './storage';
 export { createStorage } from './storage';
 export { migrateRecord, type MigrationStep, MigrationError, type MigrationErrorCode } from './migrate';
 export { createIndexedDbDriver, type IndexedDbOptions } from './idb';
-export { requestPersistentStorage, type PersistAnswer, type PersistManager } from './persist';
+export {
+  requestPersistentStorage,
+  readPersistentStorage,
+  type PersistAnswer,
+  type PersistManager,
+  type PersistedAnswer,
+  type PersistedManager,
+} from './persist';
 export type { RecordBackup } from './record';
