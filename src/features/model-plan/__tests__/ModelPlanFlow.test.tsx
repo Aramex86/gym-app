@@ -157,24 +157,24 @@ describe('ModelPlanFlow', () => {
     expect(markup).toContain('Назад');
   });
 
-  it('done phase calls onDone', () => {
+  it('done phase does not call onDone during render', () => {
     const onDone = vi.fn();
     const state: ModelPlanResult = { phase: 'done', ...actions() };
 
     const { markup } = view(state, { onDone });
 
     expect(markup).toBe('');
-    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
   });
 
-  it('cancelled phase calls onCancel', () => {
+  it('cancelled phase does not call onCancel during render', () => {
     const onCancel = vi.fn();
     const state: ModelPlanResult = { phase: 'cancelled', ...actions() };
 
     const { markup } = view(state, { onCancel });
 
     expect(markup).toBe('');
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
   });
 
   it('clicking waiting cancel calls onCancel and does not touch storage', () => {

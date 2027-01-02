@@ -1,10 +1,10 @@
 /* features/model-plan/ui/ModelPlanFlow — FSAA features layer orchestrator of model-plan UI phases.
    Connects useModelPlan state machine to phase-specific presentational views. */
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { ModelPlanSource, PlanContent } from '@entities/plan';
 import { MODEL_PLAN_COPY } from '../config/copy';
-import { useModelPlan } from '../model/useModelPlan';
+import { useModelPlan, type ModelPlanResult } from '../model/useModelPlan';
 import { Button } from '@shared/ui/atoms/Button';
 import { CodeDialog } from '@shared/ui/molecules/CodeDialog';
 import { FailureView } from './FailureView';
@@ -29,19 +29,35 @@ export interface ModelPlanFlowProps {
   onCancel(): void;
 }
 
+type TerminalPhase = Extract<ModelPlanResult['phase'], 'done' | 'cancelled'>;
+
+function TerminalPhaseEffect({
+  phase,
+  onDone,
+  onCancel,
+}: {
+  phase: TerminalPhase;
+  onDone(): void;
+  onCancel(): void;
+}) {
+  useEffect(() => {
+    if (phase === 'done') {
+      onDone();
+      return;
+    }
+    onCancel();
+  }, [phase, onDone, onCancel]);
+
+  return null;
+}
+
 /** Phase router for the model-plan flow: code, waiting, review, failed, blocked and terminal callbacks. */
 export function ModelPlanFlow({ source, preview, onDone, onCancel }: ModelPlanFlowProps) {
   const modelPlan = useModelPlan(source);
   const keepLabel = source.hasCurrentPlan ? MODEL_PLAN_COPY.keepCurrent : MODEL_PLAN_COPY.takeTemplate;
 
-  if (modelPlan.phase === 'done') {
-    onDone();
-    return null;
-  }
-
-  if (modelPlan.phase === 'cancelled') {
-    onCancel();
-    return null;
+  if (modelPlan.phase === 'done' || modelPlan.phase === 'cancelled') {
+    return <TerminalPhaseEffect phase={modelPlan.phase} onDone={onDone} onCancel={onCancel} />;
   }
 
   if (modelPlan.phase === 'need-code') {

@@ -93,6 +93,7 @@ class ModelPlanControllerImpl implements ModelPlanController {
   private accessCode: string | null = null;
   private requestToken = 0;
   private controller: AbortController | null = null;
+  private retryDeclineFallback = false;
 
   constructor(source: ModelPlanSource, deps: ModelPlanDeps) {
     this.source = source;
@@ -144,6 +145,7 @@ class ModelPlanControllerImpl implements ModelPlanController {
     this.controller = new AbortController();
     const token = this.requestToken + 1;
     this.requestToken = token;
+    this.retryDeclineFallback = false;
     this.emit({ phase: 'waiting' });
 
     const result = await this.deps.requestPlan(this.request, this.accessCode, undefined, this.controller.signal);
@@ -196,6 +198,7 @@ class ModelPlanControllerImpl implements ModelPlanController {
     try {
       const settings = await this.deps.readSettings();
       this.accessCode = settings.accessCode;
+      this.retryDeclineFallback = false;
     } catch {
       this.setFailed('server');
       return;
@@ -206,6 +209,10 @@ class ModelPlanControllerImpl implements ModelPlanController {
   async retry(): Promise<void> {
     if (this.state.phase === 'save-failed') {
       await this.accept();
+      return;
+    }
+    if (this.retryDeclineFallback) {
+      await this.decline();
       return;
     }
     if (this.state.phase === 'need-code') return;
@@ -233,13 +240,32 @@ class ModelPlanControllerImpl implements ModelPlanController {
   }
 
   async decline(): Promise<void> {
-    if (!this.source.hasCurrentPlan) {
-      try {
-        await this.source.fallback?.();
-      } catch {
-        // Intentionally ignored by the plan: decline must finish even when fallback fails.
-      }
+    if (this.source.hasCurrentPlan) {
+      this.retryDeclineFallback = false;
+      this.emit({ phase: 'done' });
+      return;
     }
+
+    if (this.source.fallback === undefined) {
+      this.retryDeclineFallback = true;
+      this.setFailed('server');
+      return;
+    }
+
+    try {
+      const saved = await this.source.fallback();
+      if (!saved) {
+        this.retryDeclineFallback = true;
+        this.setFailed('server');
+        return;
+      }
+    } catch {
+      this.retryDeclineFallback = true;
+      this.setFailed('server');
+      return;
+    }
+
+    this.retryDeclineFallback = false;
     this.emit({ phase: 'done' });
   }
 

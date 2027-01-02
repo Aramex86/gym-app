@@ -84,7 +84,7 @@ const waitForPhase = async (
 
 async function createHarness(
   fetchImpl: typeof fetch,
-  options: { profile?: Profile; hasCurrentPlan?: boolean } = {},
+  options: { profile?: Profile; hasCurrentPlan?: boolean; fallback?: () => Promise<boolean> } = {},
 ): Promise<{
   controller: ReturnType<typeof createModelPlanController>;
   storage: ReturnType<typeof createStorage>;
@@ -95,7 +95,7 @@ async function createHarness(
   const storage = createStorage(driver, ALL);
   const profileValue = options.profile ?? profile();
   const fetchMock = vi.fn(fetchImpl);
-  const fallback = vi.fn(async () => true);
+  const fallback = vi.fn(options.fallback ?? (async () => true));
   const hasCurrentPlan = options.hasCurrentPlan ?? false;
   const source = {
     profile: profileValue,
@@ -278,6 +278,27 @@ describe('createModelPlanController', () => {
     expect(controller.getSnapshot().phase).toBe('done');
     expect(JSON.stringify(await storage.list(STORES.plan))).toBe(before);
     expect(fallback).not.toHaveBeenCalled();
+  });
+
+  it('decline without current plan goes to failed when fallback save returns false and retry can recover', async () => {
+    const fallback = vi.fn<() => Promise<boolean>>()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    const { controller, storage } = await createHarness(async () => json(200, validAnswer()), { fallback });
+    await saveAccessCode('secret', storage);
+    const before = JSON.stringify(await storage.list(STORES.plan));
+
+    await controller.start();
+    expect(controller.getSnapshot().phase).toBe('review');
+
+    await controller.decline();
+    expect(controller.getSnapshot()).toMatchObject({ phase: 'failed', errorKind: 'server' });
+    expect(JSON.stringify(await storage.list(STORES.plan))).toBe(before);
+
+    await controller.retry();
+    expect(controller.getSnapshot().phase).toBe('done');
+    expect(fallback).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(await storage.list(STORES.plan))).toBe(before);
   });
 
   it('doctor-unconfirmed flag blocks immediately and fetch is never called', async () => {
