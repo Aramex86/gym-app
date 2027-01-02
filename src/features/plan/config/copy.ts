@@ -11,6 +11,7 @@ export const PLAN_COPY = {
   shortTitle: 'Не хватает упражнений',
   shortText: 'Добавь оборудование или проверь, что беречь.',
   shortButton: 'Выбрать оборудование',
+  askModel: 'Пересмотреть план с моделью',
   readError: 'Не удалось прочитать план на телефоне.',
   bodyWeight: 'Свой вес',
 } as const;
