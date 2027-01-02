@@ -2,6 +2,6 @@
   "schema": 1,
   "engine": "agentic-factory-kit",
   "layout": "factory",
-  "version": "0.7.11",
+  "version": "0.8.0",
   "sha256": null
 }
