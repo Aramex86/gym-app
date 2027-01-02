@@ -10,6 +10,7 @@ import {
   errorAnswerSchema,
   type ErrorKind,
 } from '@shared/config/model-gateway';
+import { PLAN_ROUTE, planAnswerSchema, type PlanAnswer, type PlanRequest } from '@shared/config/plan-route';
 import { parse, type Schema } from '@shared/libs/schema';
 
 /** Outcome of a model route call: the validated value, or the error kind to show. */
@@ -43,16 +44,19 @@ export async function postModelRoute<T>(
   answer: Schema<T>,
   accessCode: string,
   fetchImpl: typeof fetch = (...a) => fetch(...a),
+  signal?: AbortSignal,
 ): Promise<ModelResult<T>> {
   // WHY: review P1 - header values must be byte strings; fetch would throw a TypeError that reads as 'network'
   if (/[^\x00-\xFF]/.test(accessCode)) return fail('wrong_code');
   let response: Response;
+  const timeoutSignal = AbortSignal.timeout(CLIENT_TIME_LIMIT_MS);
+  const requestSignal = signal ? AbortSignal.any([timeoutSignal, signal]) : timeoutSignal;
   try {
     response = await fetchImpl(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', [ACCESS_CODE_HEADER]: accessCode },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(CLIENT_TIME_LIMIT_MS),
+      signal: requestSignal,
     });
   } catch (e) {
     const name = (e as { name?: string } | null)?.name;
@@ -70,4 +74,14 @@ export async function postModelRoute<T>(
 /** Ask the server whether an access code is right. */
 export function checkAccessCode(code: string, fetchImpl?: typeof fetch): Promise<ModelResult<{ ok: true }>> {
   return postModelRoute(CHECK_ROUTE, {}, checkAnswerSchema, code, fetchImpl);
+}
+
+/** Ask the server for a generated plan and validate the answer body in the client. */
+export function requestPlan(
+  request: PlanRequest,
+  code: string,
+  fetchImpl?: typeof fetch,
+  signal?: AbortSignal,
+): Promise<ModelResult<PlanAnswer>> {
+  return postModelRoute(PLAN_ROUTE, request, planAnswerSchema, code, fetchImpl, signal);
 }
