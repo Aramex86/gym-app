@@ -16,7 +16,7 @@ export type ModelRouteDef<Req, Ans> = {
   answer: Schema<Ans>;
   prompt(req: Req): { system: string; user: string };
   /** The fixed answer of LLM_MODE=fake; it still passes the answer schema. */
-  fakeAnswer: Ans;
+  fakeAnswer: Ans | ((req: Req) => Ans);
 };
 
 /** Test-only overrides. Do not set in production code. */
@@ -37,11 +37,15 @@ export async function handleModelRoute<Req, Ans>(
   const guarded = await guardRequest(request, def.route, def.request, { needsModel: true });
   if (!guarded.ok) return guarded.response;
   const { body, env } = guarded;
+  const fakeAnswer =
+    typeof def.fakeAnswer === 'function'
+      ? (def.fakeAnswer as (req: Req) => Ans)(body)
+      : def.fakeAnswer;
 
   const provider =
     deps.provider ??
     (env.mode === 'fake'
-      ? createFakeProvider([JSON.stringify(def.fakeAnswer)])
+      ? createFakeProvider([JSON.stringify(fakeAnswer)])
       : createOllamaProvider({ apiKey: env.apiKey, model: env.model }));
 
   const started = Date.now();
