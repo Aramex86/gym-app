@@ -1,5 +1,5 @@
 /* tests for features/onboarding/model/finish — saved, blocked and failed, with a memory driver. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMemoryDriver } from '@shared/libs/storage/testing/memory-driver';
 import { createStorage } from '@shared/libs/storage';
 import { STORES } from '@shared/config/storage';
@@ -59,5 +59,39 @@ describe('finishOnboarding', () => {
     await finishOnboarding(DRAFT, storage, new Date(2026, 11, 30));
     const plan = await readCurrentPlan(storage);
     expect(plan?.status === 'ready' && plan.startDate).toBe('2026-12-31');
+  });
+
+  describe('persistent storage question', () => {
+    const NOW = new Date(2026, 11, 30);
+
+    it('asks once after a save', async () => {
+      const { storage } = harness();
+      const spy = vi.fn().mockResolvedValue(true);
+      expect(await finishOnboarding(DRAFT, storage, NOW, spy)).toBe('saved');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not ask when blocked', async () => {
+      const { storage } = harness();
+      const spy = vi.fn().mockResolvedValue(true);
+      expect(await finishOnboarding({ ...DRAFT, doctorFlags: ['bloodPressure'] }, storage, NOW, spy)).toBe('blocked');
+      expect(spy).toHaveBeenCalledTimes(0);
+    });
+
+    it('does not ask when the write failed', async () => {
+      const { driver, storage } = harness();
+      driver.failNextWrite();
+      const spy = vi.fn().mockResolvedValue(true);
+      expect(await finishOnboarding(DRAFT, storage, NOW, spy)).toBe('failed');
+      expect(spy).toHaveBeenCalledTimes(0);
+    });
+
+    it('stays saved when the question rejects', async () => {
+      const { storage } = harness();
+      const spy = vi.fn().mockRejectedValue(new Error('no'));
+      expect(await finishOnboarding(DRAFT, storage, NOW, spy)).toBe('saved');
+      await Promise.resolve();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 });

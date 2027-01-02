@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { InstallServices } from '@features/install';
 import { DesignSystemPage } from './DesignSystemPage';
 import { TodayPage } from './TodayPage';
 import { PlanPage } from './PlanPage';
@@ -16,17 +17,20 @@ import { NotFoundPage } from './NotFoundPage';
 
 export function AppRouter() {
   return (
-    <Routes>
-      <Route path="/" element={<TodayPage />} />
-      <Route path="/plan" element={<PlanPage />} />
-      <Route path="/progress" element={<ProgressPage />} />
-      <Route path="/food" element={<FoodPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/onboarding" element={<OnboardingPage />} />
-      <Route path="/workout" element={<WorkoutPage />} />
-      <Route path="/review" element={<ReviewPage />} />
-      <Route path="/design-system" element={<DesignSystemPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <>
+      <InstallServices />
+      <Routes>
+        <Route path="/" element={<TodayPage />} />
+        <Route path="/plan" element={<PlanPage />} />
+        <Route path="/progress" element={<ProgressPage />} />
+        <Route path="/food" element={<FoodPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/onboarding" element={<OnboardingPage />} />
+        <Route path="/workout" element={<WorkoutPage />} />
+        <Route path="/review" element={<ReviewPage />} />
+        <Route path="/design-system" element={<DesignSystemPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   );
 }
